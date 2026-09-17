@@ -1,4 +1,4 @@
-theme = "composer"
+theme = "storm_mod"
 
 [editor]
 bufferline = "always"
@@ -33,9 +33,9 @@ right = [
   "file-type"
 ]
 separator = "│"
-mode.normal = "--NORMAL--"
-mode.insert = "--INSERT--"
-mode.select = "--SELECT--"
+mode.normal = "NORMAL"
+mode.insert = "INSERT"
+mode.select = "SELECT"
 diagnostics = ["warning", "error"]
 workspace-diagnostics = ["warning", "error"]
 
