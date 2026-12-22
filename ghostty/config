@@ -11,8 +11,8 @@ gtk-titlebar-hide-when-maximized = true
 
 # Appearance
 theme = TokyoNight Storm
-font-family = Recursive Mono Casual
-font-size = 14.5
+font-family = Cascadia Code
+font-size = 14
 font-feature = -dlig
 cursor-style = block
 shell-integration-features = no-cursor
