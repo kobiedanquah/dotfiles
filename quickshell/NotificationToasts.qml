@@ -27,20 +27,24 @@ PanelWindow {
     }
 
     margins {
-        top: Theme.barHeight + Theme.barMargin * 2
-        right: Theme.barMargin
+        top: Theme.barHeight + Theme.barMargin * 2 - 4
+        right: Math.max(0, Theme.barMargin - 8)
         left: 0
         bottom: 0
     }
 
-    implicitWidth: Theme.popupWidthWide
-    implicitHeight: Math.max(1, toastCol.implicitHeight)
+    implicitWidth: Theme.popupWidthWide + 20
+    implicitHeight: Math.max(1, toastCol.implicitHeight + 24)
 
     ColumnLayout {
         id: toastCol
         anchors.left: parent.left
         anchors.right: parent.right
-        spacing: 8
+        anchors.top: parent.top
+        anchors.leftMargin: 10
+        anchors.rightMargin: 10
+        anchors.topMargin: 4
+        spacing: 10
 
         Repeater {
             model: Notifications.popups

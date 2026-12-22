@@ -1,5 +1,6 @@
 import Quickshell
 import QtQuick
+import QtQuick.Effects
 
 PopupWindow {
     id: tooltip
@@ -13,8 +14,8 @@ PopupWindow {
     visible: showNow && text.length > 0
     grabFocus: false
     color: "transparent"
-    implicitWidth: pill.implicitWidth
-    implicitHeight: pill.implicitHeight
+    implicitWidth: pill.implicitWidth + 16
+    implicitHeight: pill.implicitHeight + 18
 
     onActiveChanged: {
         if (active) {
@@ -38,11 +39,25 @@ PopupWindow {
         item: tooltip.targetItem
         edges: Edges.Bottom
         gravity: Edges.Bottom
-        margins.top: 8
+        margins.top: 4
+    }
+
+    RectangularShadow {
+        anchors.fill: pill
+        offset.x: 0
+        offset.y: 4
+        radius: pill.radius
+        blur: 14
+        spread: 0
+        color: Qt.rgba(0, 0, 0, 0.42)
+        opacity: pill.opacity
     }
 
     Rectangle {
         id: pill
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        anchors.topMargin: 4
         implicitWidth: label.implicitWidth + 16
         implicitHeight: label.implicitHeight + 10
         radius: Theme.pillRadius
@@ -50,6 +65,17 @@ PopupWindow {
         border.width: 1
         border.color: Theme.border
         opacity: tooltip.visible ? 1.0 : 0.0
+
+        Rectangle {
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.topMargin: 1
+            anchors.leftMargin: Theme.pillRadius
+            anchors.rightMargin: Theme.pillRadius
+            height: 1
+            color: Qt.rgba(1, 1, 1, 0.08)
+        }
 
         Behavior on opacity {
             NumberAnimation { duration: 100; easing.type: Easing.OutCubic }

@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import Quickshell.Services.Notifications
 import Quickshell.Widgets
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 
 Rectangle {
@@ -39,6 +40,33 @@ Rectangle {
 
     Component.onCompleted: {
         if (isToast) appeared = true;
+    }
+
+    // Soft drop shadow on floating toast cards
+    RectangularShadow {
+        visible: root.isToast
+        anchors.fill: parent
+        z: -1
+        offset.x: 0
+        offset.y: 5
+        radius: root.radius
+        blur: 16
+        spread: 0
+        color: Qt.rgba(0, 0, 0, 0.45)
+        opacity: root.opacity
+    }
+
+    // Subtle 1px light inner top rim on floating toast cards
+    Rectangle {
+        visible: root.isToast
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.topMargin: 1
+        anchors.leftMargin: root.radius
+        anchors.rightMargin: root.radius
+        height: 1
+        color: Qt.rgba(1, 1, 1, 0.08)
     }
 
     // Auto-expire timer for toasts (pauses while hovered, disabled for critical urgency)

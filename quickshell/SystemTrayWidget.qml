@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Services.SystemTray
 import Quickshell.Widgets
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 
 Rectangle {
@@ -141,8 +142,8 @@ Rectangle {
         visible: root.popupOpen && root.activeAnchorItem !== null && root.currentMenuHandle !== null
         grabFocus: true
         color: "transparent"
-        implicitWidth: Theme.popupWidthCompact
-        implicitHeight: Math.min(Math.round(400 * Theme.uiScale), menuBody.implicitHeight + 16)
+        implicitWidth: Theme.popupWidthCompact + 24
+        implicitHeight: Math.min(Math.round(400 * Theme.uiScale), menuBody.implicitHeight + 16) + 28
 
         onVisibleChanged: {
             if (visible) {
@@ -156,18 +157,45 @@ Rectangle {
             item: root.activeAnchorItem ?? root
             edges: Edges.Bottom | Edges.Right
             gravity: Edges.Bottom | Edges.Left
-            margins.top: 8
+            margins.top: 2
+            margins.right: -12
+        }
+
+        RectangularShadow {
+            anchors.fill: menuFrame
+            offset.x: 0
+            offset.y: 6
+            radius: menuFrame.radius
+            blur: 20
+            spread: 0
+            color: Qt.rgba(0, 0, 0, 0.48)
+            opacity: menuFrame.opacity
         }
 
         Rectangle {
             id: menuFrame
             anchors.fill: parent
+            anchors.leftMargin: 12
+            anchors.rightMargin: 12
+            anchors.topMargin: 6
+            anchors.bottomMargin: 22
             focus: true
             radius: Theme.radius
             color: Theme.bgDark
             border.width: 1
             border.color: Theme.border
             opacity: root.popupOpen ? 1.0 : 0.0
+
+            Rectangle {
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.topMargin: 1
+                anchors.leftMargin: Theme.radius
+                anchors.rightMargin: Theme.radius
+                height: 1
+                color: Qt.rgba(1, 1, 1, 0.08)
+            }
 
             transform: Translate {
                 y: root.popupOpen ? 0 : -6

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import Quickshell
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 
 Rectangle {
@@ -97,8 +98,8 @@ Rectangle {
         visible: root.popupOpen
         grabFocus: true
         color: "transparent"
-        implicitWidth: Theme.popupWidthWide
-        implicitHeight: Math.min(Math.round(480 * Theme.uiScale), popupBody.implicitHeight + 24)
+        implicitWidth: Theme.popupWidthWide + 24
+        implicitHeight: Math.min(Math.round(480 * Theme.uiScale), popupBody.implicitHeight + 24) + 28
 
         onVisibleChanged: {
             if (visible) {
@@ -112,18 +113,45 @@ Rectangle {
             item: root
             edges: Edges.Bottom | Edges.Right
             gravity: Edges.Bottom | Edges.Left
-            margins.top: 8
+            margins.top: 2
+            margins.right: -12
+        }
+
+        RectangularShadow {
+            anchors.fill: popupFrame
+            offset.x: 0
+            offset.y: 6
+            radius: popupFrame.radius
+            blur: 20
+            spread: 0
+            color: Qt.rgba(0, 0, 0, 0.48)
+            opacity: popupFrame.opacity
         }
 
         Rectangle {
             id: popupFrame
             anchors.fill: parent
+            anchors.leftMargin: 12
+            anchors.rightMargin: 12
+            anchors.topMargin: 6
+            anchors.bottomMargin: 22
             focus: true
             radius: Theme.radius
             color: Theme.bgDark
             border.width: 1
             border.color: Theme.border
             opacity: root.popupOpen ? 1.0 : 0.0
+
+            Rectangle {
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.topMargin: 1
+                anchors.leftMargin: Theme.radius
+                anchors.rightMargin: Theme.radius
+                height: 1
+                color: Qt.rgba(1, 1, 1, 0.08)
+            }
 
             transform: Translate {
                 y: root.popupOpen ? 0 : -6

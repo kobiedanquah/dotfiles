@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 
 PanelWindow {
@@ -146,17 +147,43 @@ PanelWindow {
         right: 0
     }
 
-    implicitWidth: Math.round(230 * Theme.uiScale)
-    implicitHeight: Math.round(44 * Theme.uiScale)
+    implicitWidth: Math.round(230 * Theme.uiScale) + 24
+    implicitHeight: Math.round(44 * Theme.uiScale) + 28
+
+    RectangularShadow {
+        anchors.fill: pill
+        offset.x: 0
+        offset.y: 6
+        radius: pill.radius
+        blur: 20
+        spread: 0
+        color: Qt.rgba(0, 0, 0, 0.45)
+        opacity: pill.opacity
+    }
 
     Rectangle {
         id: pill
         anchors.fill: parent
+        anchors.leftMargin: 12
+        anchors.rightMargin: 12
+        anchors.topMargin: 6
+        anchors.bottomMargin: 22
         radius: Theme.radius
         color: Theme.bgBar
         border.width: 1
         border.color: Theme.border
         opacity: osdWindow.osdActive ? 1.0 : 0.0
+
+        Rectangle {
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.topMargin: 1
+            anchors.leftMargin: Theme.radius
+            anchors.rightMargin: Theme.radius
+            height: 1
+            color: Qt.rgba(1, 1, 1, 0.08)
+        }
 
         transform: Translate {
             y: osdWindow.osdActive ? 0 : 8
