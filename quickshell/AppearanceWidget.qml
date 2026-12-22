@@ -76,6 +76,12 @@ Rectangle {
         }
     }
 
+    BarTooltip {
+        targetItem: root
+        text: Theme.wallpaperPath.length > 0 ? `Wallpaper: ${root.fileBasename(Theme.wallpaperPath)}` : "Wallpapers"
+        active: pillArea.containsMouse && !root.popupOpen
+    }
+
     PopupWindow {
         id: popup
         visible: root.popupOpen
@@ -107,6 +113,18 @@ Rectangle {
             color: Theme.bgDark
             border.width: 1
             border.color: Theme.border
+            opacity: root.popupOpen ? 1.0 : 0.0
+
+            transform: Translate {
+                y: root.popupOpen ? 0 : -6
+                Behavior on y {
+                    NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+                }
+            }
+
+            Behavior on opacity {
+                NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+            }
 
             Keys.onEscapePressed: root.closeRequested()
 

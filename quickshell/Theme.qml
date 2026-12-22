@@ -12,6 +12,8 @@ Singleton {
     property var wallpaperList: []
     property string wallpaperSourceDir: ""
     property bool stateLoaded: false
+    signal shellPopupToggle(string name)
+    signal shellPopupsClose()
 
     readonly property string homeDir: String(Quickshell.env("HOME") || "")
     readonly property string defaultWallpaperPath: homeDir + "/Pictures/wallhaven-zy5jyy_3840x2160.png"
@@ -252,6 +254,27 @@ Singleton {
 
         function refresh(): void {
             root.refreshWallpapers();
+        }
+    }
+
+    // --- Shell IPC controls: qs ipc call shell <method> [args] ---
+    IpcHandler {
+        target: "shell"
+
+        function togglePopup(name: string): void {
+            root.shellPopupToggle(name);
+        }
+
+        function closePopups(): void {
+            root.shellPopupsClose();
+        }
+
+        function toggleDnd(): void {
+            Notifications.dnd = !Notifications.dnd;
+        }
+
+        function clearNotifications(): void {
+            Notifications.clearAll();
         }
     }
 }

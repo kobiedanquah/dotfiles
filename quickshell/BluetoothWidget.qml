@@ -109,6 +109,16 @@ Rectangle {
         }
     }
 
+    function tooltipText() {
+        if (!btEnabled) return "Bluetooth Off";
+        if (connectedDevices.length === 0) return "Bluetooth On";
+        return "Bluetooth: " + connectedDevices.map(d => {
+            const pct = deviceBatteryPercent(d);
+            const name = d.name || d.deviceName || d.address;
+            return pct >= 0 ? `${name} (${pct}%)` : name;
+        }).join(", ");
+    }
+
     MouseArea {
         id: pillArea
         anchors.fill: parent
@@ -123,6 +133,12 @@ Rectangle {
                 root.toggleRequested();
             }
         }
+    }
+
+    BarTooltip {
+        targetItem: root
+        text: root.tooltipText()
+        active: pillArea.containsMouse && !root.popupOpen
     }
 
     PopupWindow {
@@ -156,6 +172,18 @@ Rectangle {
             color: Theme.bgDark
             border.width: 1
             border.color: Theme.border
+            opacity: root.popupOpen ? 1.0 : 0.0
+
+            transform: Translate {
+                y: root.popupOpen ? 0 : -6
+                Behavior on y {
+                    NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+                }
+            }
+
+            Behavior on opacity {
+                NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+            }
 
             Keys.onEscapePressed: root.closeRequested()
 

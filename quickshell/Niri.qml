@@ -12,6 +12,7 @@ Singleton {
     property var focusedWindowId: null
     property bool overviewOpen: false
     property int revision: 0
+    signal workspaceSwitched()
 
     readonly property var focusedWindow: focusedWindowId !== null ? (windows[focusedWindowId] ?? null) : null
 
@@ -91,6 +92,7 @@ Singleton {
                 });
             });
             root.revision++;
+            root.workspaceSwitched();
         } else if (event.WorkspaceActiveWindowChanged) {
             const ev = event.WorkspaceActiveWindowChanged;
             root.workspaces = root.workspaces.map(w =>

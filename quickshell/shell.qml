@@ -29,4 +29,13 @@ ShellRoot {
             screen: modelData
         }
     }
+
+    Variants {
+        model: Quickshell.screens
+
+        delegate: Osd {
+            required property var modelData
+            screen: modelData
+        }
+    }
 }

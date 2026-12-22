@@ -277,6 +277,13 @@ Rectangle {
         }
     }
 
+    function tooltipText() {
+        if (hasEthernet) return `Ethernet: ${ethernetName || ethernetDevice}`;
+        if (!wifiEnabled) return "Wi-Fi Off";
+        if (connectedWifi) return `Wi-Fi: ${connectedWifi.name} · ${signalPercent(connectedWifi)}%`;
+        return "Wi-Fi Disconnected";
+    }
+
     MouseArea {
         id: pillArea
         anchors.fill: parent
@@ -291,6 +298,12 @@ Rectangle {
                 root.toggleRequested();
             }
         }
+    }
+
+    BarTooltip {
+        targetItem: root
+        text: root.tooltipText()
+        active: pillArea.containsMouse && !root.popupOpen
     }
 
     PopupWindow {
@@ -324,6 +337,18 @@ Rectangle {
             color: Theme.bgDark
             border.width: 1
             border.color: Theme.border
+            opacity: root.popupOpen ? 1.0 : 0.0
+
+            transform: Translate {
+                y: root.popupOpen ? 0 : -6
+                Behavior on y {
+                    NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+                }
+            }
+
+            Behavior on opacity {
+                NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+            }
 
             Keys.onEscapePressed: {
                 if (root.passwordTargetSsid.length > 0) {

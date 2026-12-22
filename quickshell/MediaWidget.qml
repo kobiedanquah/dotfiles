@@ -39,7 +39,7 @@ Rectangle {
     readonly property bool hasMedia: activePlayer !== null
     readonly property bool isPlaying: hasMedia && activePlayer.playbackState === MprisPlaybackState.Playing
     readonly property bool hasProgress: hasMedia && activePlayer.positionSupported && activePlayer.lengthSupported && activePlayer.length > 0
-    readonly property int maxTitleWidth: Math.round(150 * Theme.uiScale)
+    property int maxTitleWidth: Math.round(150 * Theme.uiScale)
 
     function cleanSingleLine(str) {
         if (!str) return "";
@@ -290,6 +290,18 @@ Rectangle {
             color: Theme.bgDark
             border.width: 1
             border.color: Theme.border
+            opacity: root.popupOpen ? 1.0 : 0.0
+
+            transform: Translate {
+                y: root.popupOpen ? 0 : -6
+                Behavior on y {
+                    NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+                }
+            }
+
+            Behavior on opacity {
+                NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+            }
 
             Keys.onEscapePressed: root.closeRequested()
 

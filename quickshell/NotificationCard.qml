@@ -23,6 +23,24 @@ Rectangle {
     border.width: 1
     border.color: isCritical ? Theme.red : Theme.border
 
+    property bool appeared: !isToast
+    opacity: appeared ? 1.0 : 0.0
+
+    transform: Translate {
+        x: root.appeared ? 0 : 18
+        Behavior on x {
+            NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+        }
+    }
+
+    Behavior on opacity {
+        NumberAnimation { duration: 160; easing.type: Easing.OutCubic }
+    }
+
+    Component.onCompleted: {
+        if (isToast) appeared = true;
+    }
+
     // Auto-expire timer for toasts (pauses while hovered, disabled for critical urgency)
     Timer {
         id: expireTimer

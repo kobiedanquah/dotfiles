@@ -59,6 +59,17 @@ Rectangle {
         }
     }
 
+    function tooltipText() {
+        if (Notifications.dnd) return "Do Not Disturb";
+        if (Notifications.unreadCount > 0) {
+            return `${Notifications.unreadCount} unread notification${Notifications.unreadCount === 1 ? "" : "s"}`;
+        }
+        if (Notifications.history.length > 0) {
+            return `${Notifications.history.length} notification${Notifications.history.length === 1 ? "" : "s"}`;
+        }
+        return "No notifications";
+    }
+
     MouseArea {
         id: pillArea
         anchors.fill: parent
@@ -73,6 +84,12 @@ Rectangle {
                 root.toggleRequested();
             }
         }
+    }
+
+    BarTooltip {
+        targetItem: root
+        text: root.tooltipText()
+        active: pillArea.containsMouse && !root.popupOpen
     }
 
     PopupWindow {
@@ -106,6 +123,18 @@ Rectangle {
             color: Theme.bgDark
             border.width: 1
             border.color: Theme.border
+            opacity: root.popupOpen ? 1.0 : 0.0
+
+            transform: Translate {
+                y: root.popupOpen ? 0 : -6
+                Behavior on y {
+                    NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+                }
+            }
+
+            Behavior on opacity {
+                NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+            }
 
             Keys.onEscapePressed: root.closeRequested()
 

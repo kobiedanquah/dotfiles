@@ -1,8 +1,11 @@
 singleton Theme 1.0 Theme.qml
 singleton Niri 1.0 Niri.qml
 singleton Notifications 1.0 Notifications.qml
+singleton Brightness 1.0 Brightness.qml
 Wallpaper 1.0 Wallpaper.qml
 Bar 1.0 Bar.qml
+BarTooltip 1.0 BarTooltip.qml
+Osd 1.0 Osd.qml
 Workspaces 1.0 Workspaces.qml
 WindowTitle 1.0 WindowTitle.qml
 ClockWidget 1.0 ClockWidget.qml
@@ -16,4 +19,5 @@ NotificationWidget 1.0 NotificationWidget.qml
 NotificationCard 1.0 NotificationCard.qml
 NotificationToasts 1.0 NotificationToasts.qml
 AppearanceWidget 1.0 AppearanceWidget.qml
+PowerWidget 1.0 PowerWidget.qml
 VolumeSlider 1.0 VolumeSlider.qml

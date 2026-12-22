@@ -63,7 +63,19 @@ Rectangle {
         }
     }
 
-    visible: hasBattery
+    function tooltipText() {
+        if (!hasBattery) return "";
+        const base = `${stateLabel()}: ${percent}%`;
+        if (isCharging && device.timeToFull > 0) {
+            return `${base} · Full in ${formatDuration(device.timeToFull)}`;
+        }
+        if (!isCharging && !isFull && device.timeToEmpty > 0) {
+            return `${base} · ${formatDuration(device.timeToEmpty)} left`;
+        }
+        return base;
+    }
+
+    visible: hasBattery || Brightness.available
     implicitHeight: Theme.pillHeight
     implicitWidth: row.implicitWidth + Math.round(12 * Theme.uiScale)
     radius: Theme.pillRadius
@@ -82,6 +94,7 @@ Rectangle {
 
         // Nerd Font Material Design Battery glyphs
         Text {
+            id: batteryIcon
             text: {
                 if (root.isCharging) return String.fromCodePoint(0xF0084); // nf-md-battery_charging
                 if (root.percent >= 95) return String.fromCodePoint(0xF0079); // nf-md-battery
@@ -99,6 +112,16 @@ Rectangle {
             font.family: Theme.monoFont
             font.pointSize: Theme.iconPointSize
             color: root.levelColor
+
+            SequentialAnimation on opacity {
+                running: root.isCritical
+                loops: Animation.Infinite
+                NumberAnimation { to: 0.35; duration: 600; easing.type: Easing.InOutSine }
+                NumberAnimation { to: 1.0; duration: 600; easing.type: Easing.InOutSine }
+                onRunningChanged: {
+                    if (!running) batteryIcon.opacity = 1.0;
+                }
+            }
 
             Behavior on color {
                 ColorAnimation { duration: 120 }
@@ -121,6 +144,12 @@ Rectangle {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: root.toggleRequested()
+    }
+
+    BarTooltip {
+        targetItem: root
+        text: root.tooltipText()
+        active: mouseArea.containsMouse && !root.popupOpen
     }
 
     PopupWindow {
@@ -154,6 +183,18 @@ Rectangle {
             color: Theme.bgDark
             border.width: 1
             border.color: Theme.border
+            opacity: root.popupOpen ? 1.0 : 0.0
+
+            transform: Translate {
+                y: root.popupOpen ? 0 : -6
+                Behavior on y {
+                    NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+                }
+            }
+
+            Behavior on opacity {
+                NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+            }
 
             Keys.onEscapePressed: root.closeRequested()
 
@@ -319,6 +360,57 @@ Rectangle {
                     font.family: Theme.fontFamily
                     font.pointSize: Theme.fontSizeCaption
                     color: Theme.yellow
+                }
+
+                // Display brightness slider
+                Rectangle {
+                    visible: Brightness.available
+                    Layout.fillWidth: true
+                    implicitHeight: 1
+                    color: Theme.border
+                }
+
+                ColumnLayout {
+                    visible: Brightness.available
+                    Layout.fillWidth: true
+                    spacing: 6
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 6
+
+                        Text {
+                            text: String.fromCodePoint(0xF00DF) // nf-md-brightness_6
+                            font.family: Theme.monoFont
+                            font.pointSize: Theme.fontSize
+                            color: Theme.blue
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: "Brightness"
+                            font.family: Theme.fontFamily
+                            font.pointSize: Theme.fontSizeSmall
+                            font.weight: Font.Medium
+                            color: Theme.fgMuted
+                        }
+
+                        Text {
+                            text: `${Brightness.percent}%`
+                            font.family: Theme.monoFont
+                            font.pointSize: Theme.fontSizeSmall
+                            color: Theme.fg
+                        }
+                    }
+
+                    VolumeSlider {
+                        Layout.fillWidth: true
+                        value: Brightness.value
+                        maxValue: 1.0
+                        stepSize: 0.05
+                        accentColor: Theme.blue
+                        onMoved: newVal => Brightness.setBrightness(newVal)
+                    }
                 }
             }
         }

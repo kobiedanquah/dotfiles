@@ -128,6 +128,12 @@ Rectangle {
         }
     }
 
+    function tooltipText() {
+        if (!hasAudio) return "No audio output";
+        const dev = nodeLabel(sink);
+        return muted ? `Muted · ${dev}` : `Volume: ${volumePercent}% · ${dev}`;
+    }
+
     MouseArea {
         id: pillArea
         anchors.fill: parent
@@ -152,6 +158,12 @@ Rectangle {
             const next = Math.max(0.0, Math.min(1.0, root.sink.audio.volume + delta));
             root.sink.audio.volume = Math.round(next * 100) / 100;
         }
+    }
+
+    BarTooltip {
+        targetItem: root
+        text: root.tooltipText()
+        active: pillArea.containsMouse && !root.popupOpen
     }
 
     PopupWindow {
@@ -185,6 +197,18 @@ Rectangle {
             color: Theme.bgDark
             border.width: 1
             border.color: Theme.border
+            opacity: root.popupOpen ? 1.0 : 0.0
+
+            transform: Translate {
+                y: root.popupOpen ? 0 : -6
+                Behavior on y {
+                    NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+                }
+            }
+
+            Behavior on opacity {
+                NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+            }
 
             Keys.onEscapePressed: root.closeRequested()
 

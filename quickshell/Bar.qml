@@ -49,6 +49,27 @@ PanelWindow {
                 bar.closePopup("");
             }
         }
+        function onWorkspaceSwitched() {
+            if (bar.activePopup !== "") {
+                bar.closePopup("");
+            }
+        }
+    }
+
+    Connections {
+        target: Theme
+        function onShellPopupToggle(name) {
+            const sName = bar.screen ? bar.screen.name : "";
+            const focused = Niri.isOutputFocused(sName);
+            const screens = Quickshell.screens;
+            const anyFocused = screens.some(s => Niri.isOutputFocused(s.name));
+            if (focused || (!anyFocused && screens.length > 0 && screens[0] === bar.screen)) {
+                bar.togglePopup(name);
+            }
+        }
+        function onShellPopupsClose() {
+            bar.closePopup("");
+        }
     }
 
     anchors {
@@ -118,6 +139,9 @@ PanelWindow {
 
             ClockWidget {
                 id: clock
+                popupOpen: bar.activePopup === "calendar"
+                onToggleRequested: bar.togglePopup("calendar")
+                onCloseRequested: bar.closePopup("calendar")
             }
 
             Rectangle {
@@ -129,6 +153,14 @@ PanelWindow {
 
             MediaWidget {
                 id: mediaWidget
+                // Dynamically clamp media title width so narrow screens (e.g. eDP-1) never crowd
+                maxTitleWidth: {
+                    const leftMin = workspaces.implicitWidth + Theme.paddingH * 3 + Math.round(90 * Theme.uiScale);
+                    const rightMin = rightSlot.implicitWidth + Theme.paddingH * 2;
+                    const maxHalf = Math.max(0, surface.width / 2 - Math.max(leftMin, rightMin) - 12);
+                    const overhead = clock.implicitWidth + Math.round(110 * Theme.uiScale);
+                    return Math.max(Math.round(56 * Theme.uiScale), Math.min(Math.round(160 * Theme.uiScale), Math.floor(maxHalf * 2 - overhead)));
+                }
                 popupOpen: bar.activePopup === "media"
                 onToggleRequested: bar.togglePopup("media")
                 onCloseRequested: bar.closePopup("media")
@@ -183,6 +215,12 @@ PanelWindow {
                 popupOpen: bar.activePopup === "appearance"
                 onToggleRequested: bar.togglePopup("appearance")
                 onCloseRequested: bar.closePopup("appearance")
+            }
+
+            PowerWidget {
+                popupOpen: bar.activePopup === "power"
+                onToggleRequested: bar.togglePopup("power")
+                onCloseRequested: bar.closePopup("power")
             }
         }
     }
