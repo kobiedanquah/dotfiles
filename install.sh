@@ -20,6 +20,7 @@ link() {
   echo "linked: $dst -> $src"
 }
 
+link "fuzzel/fuzzel.ini"             "$CONFIG_DIR/fuzzel/fuzzel.ini"
 link "ghostty/config"                "$CONFIG_DIR/ghostty/config"
 link "helix/config.toml"             "$CONFIG_DIR/helix/config.toml"
 link "helix/languages.toml"          "$CONFIG_DIR/helix/languages.toml"
