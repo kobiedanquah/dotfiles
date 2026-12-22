@@ -77,10 +77,10 @@ Rectangle {
         }
     }
 
-    // Refresh MPRIS playback position every second only while popup is open and playing
+    // Refresh MPRIS playback position (1s while popup open, 2s for bar progress underline)
     Timer {
-        running: root.popupOpen && root.isPlaying && root.hasProgress
-        interval: 1000
+        running: root.isPlaying && root.hasProgress
+        interval: root.popupOpen ? 1000 : 2000
         repeat: true
         onTriggered: {
             if (root.activePlayer) root.activePlayer.positionChanged();
@@ -112,19 +112,41 @@ Rectangle {
         anchors.centerIn: parent
         spacing: 6
 
-        // Track title + music icon (click opens media popup, right-click toggles play/pause)
+        // Track title + mini album art (click opens media popup, right-click toggles play/pause)
         RowLayout {
             id: titleGroup
-            spacing: 5
+            spacing: 6
 
-            Text {
-                text: String.fromCodePoint(0xF0388) // nf-md-music_note
-                font.family: Theme.monoFont
-                font.pointSize: Theme.fontSizeSmall
-                color: root.isPlaying ? Theme.blue : Theme.fgDim
+            // Mini rounded album art (falls back to music note glyph)
+            ClippingRectangle {
+                implicitWidth: Math.round(18 * Theme.uiScale)
+                implicitHeight: Math.round(18 * Theme.uiScale)
+                radius: 4
+                color: barArtImg.status === Image.Ready ? Theme.bgSurface : "transparent"
 
-                Behavior on color {
-                    ColorAnimation { duration: 120 }
+                Image {
+                    id: barArtImg
+                    anchors.fill: parent
+                    source: (root.activePlayer && root.activePlayer.trackArtUrl) ? root.activePlayer.trackArtUrl : ""
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    smooth: true
+                    sourceSize.width: 48
+                    sourceSize.height: 48
+                    visible: status === Image.Ready
+                }
+
+                Text {
+                    visible: barArtImg.status !== Image.Ready
+                    anchors.centerIn: parent
+                    text: String.fromCodePoint(0xF0388) // nf-md-music_note
+                    font.family: Theme.monoFont
+                    font.pointSize: Theme.fontSizeSmall
+                    color: root.isPlaying ? Theme.blue : Theme.fgDim
+
+                    Behavior on color {
+                        ColorAnimation { duration: 120 }
+                    }
                 }
             }
 
@@ -234,6 +256,36 @@ Rectangle {
                         if (root.activePlayer) root.activePlayer.next();
                     }
                 }
+            }
+        }
+    }
+
+    // Thin 2px playback progress underline along bottom of bar widget
+    Rectangle {
+        visible: root.hasProgress
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.leftMargin: 6
+        anchors.rightMargin: 6
+        height: 2
+        radius: 1
+        color: Qt.rgba(Theme.border.r, Theme.border.g, Theme.border.b, 0.5)
+
+        Rectangle {
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            radius: 1
+            width: {
+                if (!root.activePlayer || root.activePlayer.length <= 0) return 0;
+                const ratio = Math.max(0, Math.min(1, root.activePlayer.position / root.activePlayer.length));
+                return Math.round(parent.width * ratio);
+            }
+            color: root.isPlaying ? Theme.blue : Theme.fgDim
+
+            Behavior on width {
+                NumberAnimation { duration: 250; easing.type: Easing.OutCubic }
             }
         }
     }

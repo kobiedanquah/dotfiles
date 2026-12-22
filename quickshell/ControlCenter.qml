@@ -514,6 +514,11 @@ Rectangle {
                         implicitHeight: Theme.pillHeight + 4
                         radius: Theme.pillRadius
                         color: lockArea.containsMouse ? Theme.bgSelected : Theme.bgSurface
+                        scale: lockArea.pressed ? 0.94 : 1.0
+
+                        Behavior on scale {
+                            NumberAnimation { duration: 80; easing.type: Easing.OutCubic }
+                        }
 
                         Text {
                             anchors.centerIn: parent
@@ -545,6 +550,11 @@ Rectangle {
                             : (powerBtnArea.containsMouse ? Theme.bgSelected : Theme.bgSurface)
                         border.width: root.activeSection === "power" ? 1 : 0
                         border.color: Theme.red
+                        scale: powerBtnArea.pressed ? 0.94 : 1.0
+
+                        Behavior on scale {
+                            NumberAnimation { duration: 80; easing.type: Easing.OutCubic }
+                        }
 
                         Text {
                             anchors.centerIn: parent
@@ -795,10 +805,15 @@ Rectangle {
 
                         Layout.fillWidth: true
                         implicitHeight: Math.max(48, Math.round(Theme.lineHeight * 2.4 + 12))
-                        radius: Theme.radius
+                        radius: 10
                         color: isConnected ? Theme.blue : (isOn ? Theme.bgFocus : Theme.bgSurface)
                         border.width: expanded ? 1 : 0
                         border.color: isConnected ? Theme.fg : Theme.blue
+                        scale: (wifiToggleArea.pressed || wifiExpandArea.pressed) ? 0.97 : 1.0
+
+                        Behavior on scale {
+                            NumberAnimation { duration: 90; easing.type: Easing.OutCubic }
+                        }
 
                         RowLayout {
                             anchors.fill: parent
@@ -853,6 +868,7 @@ Rectangle {
                                 }
 
                                 MouseArea {
+                                    id: wifiToggleArea
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: {
@@ -885,6 +901,7 @@ Rectangle {
                                 }
 
                                 MouseArea {
+                                    id: wifiExpandArea
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: root.toggleSection("wifi")
@@ -902,10 +919,15 @@ Rectangle {
 
                         Layout.fillWidth: true
                         implicitHeight: Math.max(48, Math.round(Theme.lineHeight * 2.4 + 12))
-                        radius: Theme.radius
+                        radius: 10
                         color: isConnected ? Theme.blue : (isOn ? Theme.bgFocus : Theme.bgSurface)
                         border.width: expanded ? 1 : 0
                         border.color: isConnected ? Theme.fg : Theme.blue
+                        scale: (btToggleArea.pressed || btExpandArea.pressed) ? 0.97 : 1.0
+
+                        Behavior on scale {
+                            NumberAnimation { duration: 90; easing.type: Easing.OutCubic }
+                        }
 
                         RowLayout {
                             anchors.fill: parent
@@ -965,6 +987,7 @@ Rectangle {
                                 }
 
                                 MouseArea {
+                                    id: btToggleArea
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: {
@@ -995,6 +1018,7 @@ Rectangle {
                                 }
 
                                 MouseArea {
+                                    id: btExpandArea
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: root.toggleSection("bluetooth")
@@ -1010,11 +1034,16 @@ Rectangle {
 
                         Layout.fillWidth: true
                         implicitHeight: Math.max(48, Math.round(Theme.lineHeight * 2.4 + 12))
-                        radius: Theme.radius
+                        radius: 10
                         color: active ? Theme.magenta : (dndArea.containsMouse ? Theme.bgSelected : Theme.bgSurface)
+                        scale: dndArea.pressed ? 0.97 : 1.0
 
                         Behavior on color {
                             ColorAnimation { duration: 120 }
+                        }
+
+                        Behavior on scale {
+                            NumberAnimation { duration: 90; easing.type: Easing.OutCubic }
                         }
 
                         RowLayout {
@@ -1075,10 +1104,15 @@ Rectangle {
 
                         Layout.fillWidth: true
                         implicitHeight: Math.max(48, Math.round(Theme.lineHeight * 2.4 + 12))
-                        radius: Theme.radius
+                        radius: 10
                         color: isSaver ? Theme.green : (isPerf ? Theme.orange : Theme.bgSurface)
                         border.width: expanded ? 1 : 0
                         border.color: highlighted ? Theme.fg : Theme.blue
+                        scale: (profileToggleArea.pressed || profileExpandArea.pressed) ? 0.97 : 1.0
+
+                        Behavior on scale {
+                            NumberAnimation { duration: 90; easing.type: Easing.OutCubic }
+                        }
 
                         RowLayout {
                             anchors.fill: parent
@@ -1128,6 +1162,7 @@ Rectangle {
                                 }
 
                                 MouseArea {
+                                    id: profileToggleArea
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: root.cyclePowerProfile()
@@ -1156,6 +1191,7 @@ Rectangle {
                                 }
 
                                 MouseArea {
+                                    id: profileExpandArea
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: root.toggleSection("profile")
