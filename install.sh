@@ -48,6 +48,7 @@ link "quickshell/NotificationCard.qml"   "$CONFIG_DIR/quickshell/NotificationCar
 link "quickshell/NotificationToasts.qml" "$CONFIG_DIR/quickshell/NotificationToasts.qml"
 link "quickshell/AppearanceWidget.qml"   "$CONFIG_DIR/quickshell/AppearanceWidget.qml"
 link "quickshell/PowerWidget.qml"        "$CONFIG_DIR/quickshell/PowerWidget.qml"
+link "quickshell/ControlCenter.qml"      "$CONFIG_DIR/quickshell/ControlCenter.qml"
 link "quickshell/WifiPanel.qml"          "$CONFIG_DIR/quickshell/WifiPanel.qml"
 link "quickshell/BluetoothPanel.qml"     "$CONFIG_DIR/quickshell/BluetoothPanel.qml"
 link "quickshell/AudioPanel.qml"         "$CONFIG_DIR/quickshell/AudioPanel.qml"

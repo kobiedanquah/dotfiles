@@ -167,7 +167,7 @@ PanelWindow {
             }
         }
 
-        // Right: System tray, Bluetooth, Sound, and Battery
+        // Right: System tray, Notifications, Wallpapers, and grouped Control Center
         RowLayout {
             id: rightSlot
             anchors.right: parent.right
@@ -179,30 +179,6 @@ PanelWindow {
                 popupOpen: bar.activePopup === "tray"
                 onOpenRequested: bar.openPopup("tray")
                 onCloseRequested: bar.closePopup("tray")
-            }
-
-            NetworkWidget {
-                popupOpen: bar.activePopup === "network"
-                onToggleRequested: bar.togglePopup("network")
-                onCloseRequested: bar.closePopup("network")
-            }
-
-            BluetoothWidget {
-                popupOpen: bar.activePopup === "bluetooth"
-                onToggleRequested: bar.togglePopup("bluetooth")
-                onCloseRequested: bar.closePopup("bluetooth")
-            }
-
-            AudioWidget {
-                popupOpen: bar.activePopup === "audio"
-                onToggleRequested: bar.togglePopup("audio")
-                onCloseRequested: bar.closePopup("audio")
-            }
-
-            BatteryWidget {
-                popupOpen: bar.activePopup === "battery"
-                onToggleRequested: bar.togglePopup("battery")
-                onCloseRequested: bar.closePopup("battery")
             }
 
             NotificationWidget {
@@ -217,10 +193,10 @@ PanelWindow {
                 onCloseRequested: bar.closePopup("appearance")
             }
 
-            PowerWidget {
-                popupOpen: bar.activePopup === "power"
-                onToggleRequested: bar.togglePopup("power")
-                onCloseRequested: bar.closePopup("power")
+            ControlCenter {
+                popupOpen: bar.activePopup === "controlcenter"
+                onToggleRequested: bar.togglePopup("controlcenter")
+                onCloseRequested: bar.closePopup("controlcenter")
             }
         }
     }

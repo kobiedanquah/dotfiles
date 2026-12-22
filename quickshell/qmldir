@@ -20,6 +20,7 @@ NotificationCard 1.0 NotificationCard.qml
 NotificationToasts 1.0 NotificationToasts.qml
 AppearanceWidget 1.0 AppearanceWidget.qml
 PowerWidget 1.0 PowerWidget.qml
+ControlCenter 1.0 ControlCenter.qml
 WifiPanel 1.0 WifiPanel.qml
 BluetoothPanel 1.0 BluetoothPanel.qml
 AudioPanel 1.0 AudioPanel.qml
