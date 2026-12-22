@@ -10,7 +10,7 @@ window-padding-y = 5
 gtk-titlebar-hide-when-maximized = true
 
 # Appearance
-theme = TokyoNight Storm
+theme = Ayu Mirage
 font-family = Cascadia Code
 font-size = 14
 font-feature = -dlig

@@ -34,28 +34,28 @@ Singleton {
         return trimmed;
     }
 
-    // --- Adwaita Dark palette ---
-    readonly property color bg: "#242424"
-    readonly property color bgDark: "#1e1e1e"
-    readonly property color bgBar: Qt.rgba(36 / 255, 36 / 255, 36 / 255, 0.95)
-    readonly property color bgSurface: "#303030"
-    readonly property color bgSelected: "#3d3d3d"
-    readonly property color bgFocus: "#1e324a"
-    readonly property color border: "#454545"
+    // --- Ayu Mirage palette ---
+    readonly property color bg: "#1f2430"
+    readonly property color bgDark: "#1a1f29"
+    readonly property color bgBar: Qt.rgba(31 / 255, 36 / 255, 48 / 255, 0.95)
+    readonly property color bgSurface: "#272d3c"
+    readonly property color bgSelected: "#323a4d"
+    readonly property color bgFocus: "#2b364d"
+    readonly property color border: "#384155"
 
-    readonly property color fg: "#ffffff"
-    readonly property color fgMuted: "#c0bfbc"
-    readonly property color fgDim: "#9a9996"
+    readonly property color fg: "#cccac2"
+    readonly property color fgMuted: "#a2a6b2"
+    readonly property color fgDim: "#707a8c"
 
-    readonly property color blue: "#3584e4"
-    readonly property color cyan: "#62a0ea"
-    readonly property color magenta: "#c061cb"
-    readonly property color onAccent: "#ffffff"
+    readonly property color blue: "#ffcc66"
+    readonly property color cyan: "#73d0ff"
+    readonly property color magenta: "#dfbfff"
+    readonly property color onAccent: "#1a1f29"
 
-    readonly property color green: "#33d17a"
-    readonly property color yellow: "#f6d32d"
-    readonly property color orange: "#ff7800"
-    readonly property color red: "#ed333b"
+    readonly property color green: "#87d96c"
+    readonly property color yellow: "#ffd173"
+    readonly property color orange: "#ffad66"
+    readonly property color red: "#f28779"
 
     // --- System font & scaling (synced live with org.gnome.desktop.interface) ---
     FontMetrics {

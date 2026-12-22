@@ -44,6 +44,7 @@ link "quickshell/NotificationCard.qml"   "$CONFIG_DIR/quickshell/NotificationCar
 link "quickshell/NotificationToasts.qml" "$CONFIG_DIR/quickshell/NotificationToasts.qml"
 link "quickshell/AppearanceWidget.qml"   "$CONFIG_DIR/quickshell/AppearanceWidget.qml"
 link "quickshell/ClockWidget.qml"      "$CONFIG_DIR/quickshell/ClockWidget.qml"
+link "quickshell/MediaWidget.qml"      "$CONFIG_DIR/quickshell/MediaWidget.qml"
 link "quickshell/VolumeSlider.qml"     "$CONFIG_DIR/quickshell/VolumeSlider.qml"
 link "starship.toml"                 "$CONFIG_DIR/starship.toml"
 link "zed/settings.json"             "$CONFIG_DIR/zed/settings.json"

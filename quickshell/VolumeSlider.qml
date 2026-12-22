@@ -5,6 +5,8 @@ Item {
 
     property real value: 0.0
     property real maxValue: 1.0
+    property real stepSize: 0.05
+    property bool interactive: true
     property color accentColor: Theme.blue
     property bool muted: false
 
@@ -43,6 +45,7 @@ Item {
 
     Rectangle {
         id: thumb
+        visible: root.interactive
         width: dragArea.pressed ? 14 : (dragArea.containsMouse ? 13 : 12)
         height: width
         radius: width / 2
@@ -60,8 +63,9 @@ Item {
     MouseArea {
         id: dragArea
         anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
+        enabled: root.interactive
+        hoverEnabled: root.interactive
+        cursorShape: root.interactive ? Qt.PointingHandCursor : Qt.ArrowCursor
         preventStealing: true
 
         onPressed: mouse => root.updateFromX(mouse.x)
@@ -69,7 +73,7 @@ Item {
             if (pressed) root.updateFromX(mouse.x);
         }
         onWheel: wheel => {
-            const step = wheel.angleDelta.y > 0 ? 0.05 : -0.05;
+            const step = wheel.angleDelta.y > 0 ? root.stepSize : -root.stepSize;
             const next = Math.max(0, Math.min(root.maxValue, Math.round((root.value + step) * 100) / 100));
             root.moved(next);
         }

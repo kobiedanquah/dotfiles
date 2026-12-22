@@ -65,8 +65,8 @@ layout {
     }
     focus-ring {
         width 2
-        active-color "#3584e4"
-        inactive-color "#505050"
+        active-color "#ffcc66"
+        inactive-color "#384155"
     }
 }
 hotkey-overlay {

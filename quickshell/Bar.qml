@@ -106,14 +106,33 @@ PanelWindow {
             anchors.left: leftDivider.right
             anchors.leftMargin: Theme.paddingH
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.max(0, clock.x - (workspaces.x + workspaces.implicitWidth + Theme.paddingH * 3 + 4))
+            width: Math.max(0, centerSlot.x - (workspaces.x + workspaces.implicitWidth + Theme.paddingH * 3 + 4))
             height: parent.height
         }
 
-        // Center: Clock
-        ClockWidget {
-            id: clock
+        // Center: Clock + active Media controls (when playing/paused)
+        RowLayout {
+            id: centerSlot
             anchors.centerIn: parent
+            spacing: 6
+
+            ClockWidget {
+                id: clock
+            }
+
+            Rectangle {
+                visible: mediaWidget.visible
+                implicitWidth: 1
+                implicitHeight: Math.round(Theme.pillHeight * 0.6)
+                color: Theme.border
+            }
+
+            MediaWidget {
+                id: mediaWidget
+                popupOpen: bar.activePopup === "media"
+                onToggleRequested: bar.togglePopup("media")
+                onCloseRequested: bar.closePopup("media")
+            }
         }
 
         // Right: System tray, Bluetooth, Sound, and Battery
