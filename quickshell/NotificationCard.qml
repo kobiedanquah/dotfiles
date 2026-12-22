@@ -1,0 +1,216 @@
+pragma ComponentBehavior: Bound
+
+import Quickshell.Services.Notifications
+import Quickshell.Widgets
+import QtQuick
+import QtQuick.Layouts
+
+Rectangle {
+    id: root
+
+    required property var entry
+    property bool isToast: false
+
+    readonly property Notification notif: entry ? entry.notification : null
+    readonly property string resolvedIcon: Notifications.resolveIcon(notif)
+    readonly property bool isCritical: notif !== null && notif.urgency === NotificationUrgency.Critical
+    readonly property bool isLow: notif !== null && notif.urgency === NotificationUrgency.Low
+    readonly property color urgencyColor: isCritical ? Theme.red : (isLow ? Theme.fgDim : Theme.blue)
+
+    implicitHeight: contentCol.implicitHeight + 18
+    radius: Theme.radius
+    color: isToast ? Theme.bgDark : Theme.bgSurface
+    border.width: 1
+    border.color: isCritical ? Theme.red : Theme.border
+
+    // Auto-expire timer for toasts (pauses while hovered, disabled for critical urgency)
+    Timer {
+        id: expireTimer
+        running: root.isToast && !root.isCritical && !cardArea.containsMouse && root.notif !== null
+        repeat: false
+        interval: {
+            if (!root.notif) return 5000;
+            const t = root.notif.expireTimeout;
+            if (t > 0) return Math.max(1500, Math.min(30000, Math.round(t * 1000)));
+            return 5000;
+        }
+        onTriggered: {
+            if (root.entry) Notifications.dismissPopup(root.entry.id);
+        }
+    }
+
+    // Left urgency stripe
+    Rectangle {
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.margins: 6
+        width: 3
+        radius: 2
+        color: root.urgencyColor
+    }
+
+    MouseArea {
+        id: cardArea
+        anchors.fill: parent
+        hoverEnabled: true
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: mouse => {
+            if (!root.entry) return;
+            if (mouse.button === Qt.RightButton) {
+                Notifications.dismissNotification(root.entry.id);
+            } else if (root.isToast) {
+                Notifications.dismissPopup(root.entry.id);
+            }
+        }
+    }
+
+    ColumnLayout {
+        id: contentCol
+        anchors.fill: parent
+        anchors.topMargin: 9
+        anchors.bottomMargin: 9
+        anchors.leftMargin: 15
+        anchors.rightMargin: 10
+        spacing: 5
+
+        // Top row: icon, app name, timestamp, close button
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 6
+
+            IconImage {
+                visible: root.resolvedIcon.length > 0
+                source: root.resolvedIcon
+                implicitSize: 16
+                mipmap: true
+            }
+
+            Text {
+                Layout.fillWidth: true
+                text: (root.notif && root.notif.appName) ? root.notif.appName : "Notification"
+                elide: Text.ElideRight
+                font.family: Theme.fontFamily
+                font.pixelSize: 11
+                font.weight: Font.Medium
+                color: root.isCritical ? Theme.red : Theme.fgMuted
+            }
+
+            Text {
+                text: root.entry ? Notifications.formatTime(root.entry.receivedAt) : ""
+                font.family: Theme.monoFont
+                font.pixelSize: 10
+                color: Theme.fgDim
+            }
+
+            Rectangle {
+                implicitWidth: 18
+                implicitHeight: 18
+                radius: 4
+                color: closeArea.containsMouse ? Theme.bgSelected : "transparent"
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "×"
+                    font.family: Theme.monoFont
+                    font.pixelSize: 12
+                    font.weight: Font.Bold
+                    color: closeArea.containsMouse ? Theme.fg : Theme.fgDim
+                }
+
+                MouseArea {
+                    id: closeArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        if (!root.entry) return;
+                        if (root.isToast) {
+                            Notifications.dismissPopup(root.entry.id);
+                        } else {
+                            Notifications.dismissNotification(root.entry.id);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Summary
+        Text {
+            visible: root.notif !== null && root.notif.summary.length > 0
+            Layout.fillWidth: true
+            text: root.notif ? root.notif.summary : ""
+            wrapMode: Text.Wrap
+            maximumLineCount: root.isToast ? 2 : 4
+            elide: Text.ElideRight
+            font.family: Theme.fontFamily
+            font.pixelSize: Theme.fontSizeSmall
+            font.weight: Font.DemiBold
+            color: Theme.fg
+        }
+
+        // Body
+        Text {
+            visible: root.notif !== null && root.notif.body.length > 0
+            Layout.fillWidth: true
+            text: root.notif ? root.notif.body : ""
+            wrapMode: Text.Wrap
+            maximumLineCount: root.isToast ? 3 : 8
+            elide: Text.ElideRight
+            font.family: Theme.fontFamily
+            font.pixelSize: Theme.fontSizeSmall
+            color: Theme.fgMuted
+        }
+
+        // Action buttons
+        RowLayout {
+            visible: root.notif !== null && root.notif.actions && root.notif.actions.length > 0
+            Layout.fillWidth: true
+            Layout.topMargin: 2
+            spacing: 6
+
+            Repeater {
+                model: root.notif ? root.notif.actions : []
+
+                delegate: Rectangle {
+                    id: actionBtn
+                    required property NotificationAction modelData
+
+                    Layout.fillWidth: true
+                    implicitHeight: 24
+                    radius: Theme.pillRadius
+                    color: actionArea.containsMouse ? Theme.blue : (root.isToast ? Theme.bgSurface : Theme.bgDark)
+
+                    Behavior on color {
+                        ColorAnimation { duration: 100 }
+                    }
+
+                    Text {
+                        anchors.centerIn: parent
+                        width: parent.width - 10
+                        horizontalAlignment: Text.AlignHCenter
+                        elide: Text.ElideRight
+                        text: actionBtn.modelData.text
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 11
+                        font.weight: Font.Medium
+                        color: actionArea.containsMouse ? Theme.bgDark : Theme.fg
+                    }
+
+                    MouseArea {
+                        id: actionArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            actionBtn.modelData.invoke();
+                            if (root.entry && root.notif && !root.notif.resident) {
+                                Notifications.dismissPopup(root.entry.id);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

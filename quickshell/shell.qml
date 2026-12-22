@@ -11,4 +11,13 @@ ShellRoot {
             screen: modelData
         }
     }
+
+    Variants {
+        model: Quickshell.screens
+
+        delegate: NotificationToasts {
+            required property var modelData
+            screen: modelData
+        }
+    }
 }

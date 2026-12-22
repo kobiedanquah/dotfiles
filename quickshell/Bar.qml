@@ -79,7 +79,13 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 6
 
-            SystemTrayWidget {}
+            SystemTrayWidget {
+                popupOpen: bar.activePopup === "tray"
+                onOpenRequested: bar.activePopup = "tray"
+                onCloseRequested: {
+                    if (bar.activePopup === "tray") bar.activePopup = "";
+                }
+            }
 
             BluetoothWidget {
                 popupOpen: bar.activePopup === "bluetooth"
@@ -94,6 +100,11 @@ PanelWindow {
             BatteryWidget {
                 popupOpen: bar.activePopup === "battery"
                 onToggleRequested: bar.togglePopup("battery")
+            }
+
+            NotificationWidget {
+                popupOpen: bar.activePopup === "notifications"
+                onToggleRequested: bar.togglePopup("notifications")
             }
         }
     }
