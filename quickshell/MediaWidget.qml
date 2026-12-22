@@ -39,6 +39,12 @@ Rectangle {
     readonly property bool hasMedia: activePlayer !== null
     readonly property bool isPlaying: hasMedia && activePlayer.playbackState === MprisPlaybackState.Playing
     readonly property bool hasProgress: hasMedia && activePlayer.positionSupported && activePlayer.lengthSupported && activePlayer.length > 0
+    readonly property int maxTitleWidth: Math.round(150 * Theme.uiScale)
+
+    function cleanSingleLine(str) {
+        if (!str) return "";
+        return String(str).replace(/[\r\n\t]+/g, " ").replace(/\s{2,}/g, " ").trim();
+    }
 
     onHasMediaChanged: {
         if (!hasMedia && popupOpen) root.closeRequested();
@@ -84,6 +90,7 @@ Rectangle {
     implicitHeight: Theme.pillHeight
     implicitWidth: pillRow.implicitWidth + Math.round(12 * Theme.uiScale)
     radius: Theme.pillRadius
+    clip: true
     color: (popupOpen || hoverArea.containsMouse) ? Theme.bgSelected : "transparent"
     border.width: popupOpen ? 1 : 0
     border.color: Theme.blue
@@ -121,15 +128,18 @@ Rectangle {
             }
 
             Text {
-                Layout.maximumWidth: Math.round(160 * Theme.uiScale)
+                id: barTitle
+                Layout.preferredWidth: Math.min(implicitWidth, root.maxTitleWidth)
+                Layout.maximumWidth: root.maxTitleWidth
+                textFormat: Text.PlainText
+                maximumLineCount: 1
+                elide: Text.ElideRight
                 text: {
                     if (!root.activePlayer) return "";
-                    if (root.activePlayer.trackTitle && root.activePlayer.trackTitle.length > 0) {
-                        return root.activePlayer.trackTitle;
-                    }
-                    return root.activePlayer.identity || "Media";
+                    const title = root.cleanSingleLine(root.activePlayer.trackTitle);
+                    if (title.length > 0) return title;
+                    return root.cleanSingleLine(root.activePlayer.identity) || "Media";
                 }
-                elide: Text.ElideRight
                 font.family: Theme.fontFamily
                 font.pointSize: Theme.fontSizeSmall
                 font.weight: root.isPlaying ? Font.Medium : Font.Normal
@@ -394,7 +404,8 @@ Rectangle {
 
                         Text {
                             Layout.fillWidth: true
-                            text: (root.activePlayer && root.activePlayer.trackTitle) ? root.activePlayer.trackTitle : "Unknown Track"
+                            textFormat: Text.PlainText
+                            text: (root.activePlayer && root.activePlayer.trackTitle) ? root.cleanSingleLine(root.activePlayer.trackTitle) : "Unknown Track"
                             wrapMode: Text.Wrap
                             maximumLineCount: 2
                             elide: Text.ElideRight
@@ -407,7 +418,8 @@ Rectangle {
                         Text {
                             visible: root.activePlayer !== null && root.activePlayer.trackArtist.length > 0
                             Layout.fillWidth: true
-                            text: root.activePlayer ? root.activePlayer.trackArtist : ""
+                            textFormat: Text.PlainText
+                            text: root.activePlayer ? root.cleanSingleLine(root.activePlayer.trackArtist) : ""
                             elide: Text.ElideRight
                             font.family: Theme.fontFamily
                             font.pointSize: Theme.fontSizeSmall
@@ -417,7 +429,8 @@ Rectangle {
                         Text {
                             visible: root.activePlayer !== null && root.activePlayer.trackAlbum.length > 0
                             Layout.fillWidth: true
-                            text: root.activePlayer ? root.activePlayer.trackAlbum : ""
+                            textFormat: Text.PlainText
+                            text: root.activePlayer ? root.cleanSingleLine(root.activePlayer.trackAlbum) : ""
                             elide: Text.ElideRight
                             font.family: Theme.fontFamily
                             font.pointSize: Theme.fontSizeCaption
