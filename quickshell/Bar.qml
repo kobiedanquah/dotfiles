@@ -35,6 +35,14 @@ PanelWindow {
         border.width: 1
         border.color: Theme.border
 
+        Behavior on color {
+            ColorAnimation { duration: 200 }
+        }
+
+        Behavior on border.color {
+            ColorAnimation { duration: 200 }
+        }
+
         // Left: Niri workspaces + active window title
         Workspaces {
             id: workspaces
@@ -48,10 +56,10 @@ PanelWindow {
             id: leftDivider
             visible: windowTitle.hasContent && windowTitle.width > 40
             anchors.left: workspaces.right
-            anchors.leftMargin: 10
+            anchors.leftMargin: Theme.paddingH
             anchors.verticalCenter: parent.verticalCenter
             width: 1
-            height: 14
+            height: Math.round(Theme.pillHeight * 0.6)
             color: Theme.border
         }
 
@@ -59,9 +67,9 @@ PanelWindow {
             id: windowTitle
             screenName: bar.screen ? bar.screen.name : ""
             anchors.left: leftDivider.right
-            anchors.leftMargin: 10
+            anchors.leftMargin: Theme.paddingH
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.max(0, clock.x - (workspaces.x + workspaces.implicitWidth + 32))
+            width: Math.max(0, clock.x - (workspaces.x + workspaces.implicitWidth + Theme.paddingH * 3 + 4))
             height: parent.height
         }
 
@@ -105,6 +113,11 @@ PanelWindow {
             NotificationWidget {
                 popupOpen: bar.activePopup === "notifications"
                 onToggleRequested: bar.togglePopup("notifications")
+            }
+
+            AppearanceWidget {
+                popupOpen: bar.activePopup === "appearance"
+                onToggleRequested: bar.togglePopup("appearance")
             }
         }
     }

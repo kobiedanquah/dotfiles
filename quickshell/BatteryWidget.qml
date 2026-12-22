@@ -63,8 +63,8 @@ Rectangle {
     }
 
     visible: hasBattery
-    implicitHeight: 24
-    implicitWidth: row.implicitWidth + 14
+    implicitHeight: Theme.pillHeight
+    implicitWidth: row.implicitWidth + Theme.pillPaddingH
     radius: Theme.pillRadius
     color: (popupOpen || mouseArea.containsMouse) ? Theme.bgSelected : Theme.bgSurface
     border.width: popupOpen ? 1 : 0
@@ -81,16 +81,16 @@ Rectangle {
 
         // Drawn battery icon
         Item {
-            implicitWidth: 20
-            implicitHeight: 11
+            implicitWidth: Math.round(20 * Theme.uiScale)
+            implicitHeight: Math.round(11 * Theme.uiScale)
             Layout.alignment: Qt.AlignVCenter
 
             Rectangle {
                 id: shell
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                width: 17
-                height: 11
+                width: Math.round(17 * Theme.uiScale)
+                height: parent.implicitHeight
                 radius: 2
                 color: "transparent"
                 border.width: 1
@@ -117,7 +117,7 @@ Rectangle {
                 anchors.leftMargin: 1
                 anchors.verticalCenter: parent.verticalCenter
                 width: 2
-                height: 5
+                height: Math.round(5 * Theme.uiScale)
                 radius: 1
                 color: root.levelColor
             }
@@ -126,7 +126,7 @@ Rectangle {
         Text {
             text: (root.isCharging ? "+" : "") + `${root.percent}%`
             font.family: Theme.monoFont
-            font.pixelSize: Theme.fontSizeSmall
+            font.pointSize: Theme.fontSizeSmall
             font.weight: Font.Medium
             color: root.isCritical ? Theme.red : (root.isLow ? Theme.yellow : Theme.fg)
         }
@@ -153,7 +153,7 @@ Rectangle {
         id: popup
         visible: root.popupOpen
         color: "transparent"
-        implicitWidth: 256
+        implicitWidth: Theme.popupWidthCompact
         implicitHeight: popupBody.implicitHeight + 24
 
         anchor {
@@ -185,7 +185,7 @@ Rectangle {
                         Text {
                             text: root.stateLabel()
                             font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSize
+                            font.pointSize: Theme.fontSize
                             font.weight: Font.DemiBold
                             color: Theme.fg
                         }
@@ -195,7 +195,7 @@ Rectangle {
                                 ? `Full in ${root.formatDuration(root.device.timeToFull)}`
                                 : `${root.formatDuration(root.device.timeToEmpty)} remaining`
                             font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSizeSmall
+                            font.pointSize: Theme.fontSizeSmall
                             color: Theme.fgMuted
                         }
                     }
@@ -205,7 +205,7 @@ Rectangle {
                     Text {
                         text: `${root.percent}%`
                         font.family: Theme.monoFont
-                        font.pixelSize: 18
+                        font.pointSize: Theme.fontSizeLarge
                         font.weight: Font.Bold
                         color: root.levelColor
                     }
@@ -241,7 +241,7 @@ Rectangle {
                         visible: root.hasBattery && root.device.changeRate > 0.05
                         text: `${root.device.changeRate.toFixed(1)} W`
                         font.family: Theme.monoFont
-                        font.pixelSize: Theme.fontSizeSmall
+                        font.pointSize: Theme.fontSizeSmall
                         color: Theme.fgMuted
                     }
 
@@ -255,7 +255,7 @@ Rectangle {
                             return `Health ${pct}%`;
                         }
                         font.family: Theme.monoFont
-                        font.pixelSize: Theme.fontSizeSmall
+                        font.pointSize: Theme.fontSizeSmall
                         color: Theme.fgDim
                     }
                 }
@@ -271,7 +271,7 @@ Rectangle {
                 Text {
                     text: "Power Profile"
                     font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.pointSize: Theme.fontSizeSmall
                     font.weight: Font.Medium
                     color: Theme.fgMuted
                 }
@@ -293,7 +293,7 @@ Rectangle {
                             readonly property bool selected: PowerProfiles.profile === modelData.profile
 
                             Layout.fillWidth: true
-                            implicitHeight: 28
+                            implicitHeight: Theme.pillHeight + 4
                             radius: Theme.pillRadius
                             opacity: modelData.enabled ? 1.0 : 0.4
                             color: selected ? modelData.accent : (btnArea.containsMouse && modelData.enabled ? Theme.bgSelected : Theme.bgSurface)
@@ -306,9 +306,9 @@ Rectangle {
                                 anchors.centerIn: parent
                                 text: profileBtn.modelData.label
                                 font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fontSizeSmall
+                                font.pointSize: Theme.fontSizeSmall
                                 font.weight: profileBtn.selected ? Font.DemiBold : Font.Normal
-                                color: profileBtn.selected ? Theme.bgDark : Theme.fg
+                                color: profileBtn.selected ? Theme.onAccent : Theme.fg
                             }
 
                             MouseArea {
@@ -330,7 +330,7 @@ Rectangle {
                     wrapMode: Text.WordWrap
                     text: root.degradationText()
                     font.family: Theme.fontFamily
-                    font.pixelSize: 11
+                    font.pointSize: Theme.fontSizeCaption
                     color: Theme.yellow
                 }
             }

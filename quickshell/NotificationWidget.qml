@@ -14,8 +14,8 @@ Rectangle {
         if (popupOpen) Notifications.markAllRead();
     }
 
-    implicitHeight: 24
-    implicitWidth: pillRow.implicitWidth + 14
+    implicitHeight: Theme.pillHeight
+    implicitWidth: pillRow.implicitWidth + Theme.pillPaddingH
     radius: Theme.pillRadius
     color: (popupOpen || pillArea.containsMouse) ? Theme.bgSelected : Theme.bgSurface
     border.width: popupOpen ? 1 : 0
@@ -33,8 +33,8 @@ Rectangle {
         // Crisp drawn bell icon (with slash when DND is active)
         Canvas {
             id: bellIcon
-            implicitWidth: 13
-            implicitHeight: 14
+            implicitWidth: Math.round(13 * Theme.uiScale)
+            implicitHeight: Math.round(14 * Theme.uiScale)
             Layout.alignment: Qt.AlignVCenter
 
             property color strokeColor: Notifications.dnd
@@ -44,39 +44,43 @@ Rectangle {
 
             onStrokeColorChanged: requestPaint()
             onIsDndChanged: requestPaint()
+            onWidthChanged: requestPaint()
+            onHeightChanged: requestPaint()
 
             onPaint: {
                 const ctx = getContext("2d");
                 ctx.reset();
+                const sx = width / 13.0;
+                const sy = height / 14.0;
                 ctx.strokeStyle = strokeColor;
                 ctx.fillStyle = strokeColor;
-                ctx.lineWidth = 1.3;
+                ctx.lineWidth = Math.max(1.2, 1.3 * Theme.uiScale);
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
 
                 // Bell dome
                 ctx.beginPath();
-                ctx.moveTo(2.2, 10.2);
-                ctx.lineTo(10.8, 10.2);
-                ctx.lineTo(9.8, 8.6);
-                ctx.lineTo(9.8, 5.4);
-                ctx.arc(6.5, 5.4, 3.3, 0, Math.PI, true);
-                ctx.lineTo(3.2, 8.6);
+                ctx.moveTo(2.2 * sx, 10.2 * sy);
+                ctx.lineTo(10.8 * sx, 10.2 * sy);
+                ctx.lineTo(9.8 * sx, 8.6 * sy);
+                ctx.lineTo(9.8 * sx, 5.4 * sy);
+                ctx.arc(6.5 * sx, 5.4 * sy, 3.3 * sx, 0, Math.PI, true);
+                ctx.lineTo(3.2 * sx, 8.6 * sy);
                 ctx.closePath();
                 ctx.stroke();
 
                 // Clapper
                 ctx.beginPath();
-                ctx.arc(6.5, 11.8, 1.0, 0, Math.PI * 2);
+                ctx.arc(6.5 * sx, 11.8 * sy, 1.0 * sx, 0, Math.PI * 2);
                 ctx.fill();
 
                 // DND slash
                 if (isDnd) {
                     ctx.strokeStyle = Theme.red;
-                    ctx.lineWidth = 1.5;
+                    ctx.lineWidth = Math.max(1.3, 1.5 * Theme.uiScale);
                     ctx.beginPath();
-                    ctx.moveTo(1.8, 2.0);
-                    ctx.lineTo(11.2, 12.2);
+                    ctx.moveTo(1.8 * sx, 2.0 * sy);
+                    ctx.lineTo(11.2 * sx, 12.2 * sy);
                     ctx.stroke();
                 }
             }
@@ -86,7 +90,7 @@ Rectangle {
             visible: Notifications.dnd || Notifications.unreadCount > 0
             text: Notifications.dnd ? "DND" : String(Notifications.unreadCount)
             font.family: Theme.monoFont
-            font.pixelSize: Theme.fontSizeSmall
+            font.pointSize: Theme.fontSizeSmall
             font.weight: Notifications.unreadCount > 0 ? Font.DemiBold : Font.Normal
             color: Notifications.dnd ? Theme.fgDim : Theme.blue
         }
@@ -112,8 +116,8 @@ Rectangle {
         id: popup
         visible: root.popupOpen
         color: "transparent"
-        implicitWidth: 340
-        implicitHeight: Math.min(480, popupBody.implicitHeight + 24)
+        implicitWidth: Theme.popupWidthWide
+        implicitHeight: Math.min(Math.round(480 * Theme.uiScale), popupBody.implicitHeight + 24)
 
         anchor {
             item: root
@@ -145,7 +149,7 @@ Rectangle {
                             ? `Notifications (${Notifications.history.length})`
                             : "Notifications"
                         font.family: Theme.fontFamily
-                        font.pixelSize: Theme.fontSize
+                        font.pointSize: Theme.fontSize
                         font.weight: Font.DemiBold
                         color: Theme.fg
                     }
@@ -154,8 +158,8 @@ Rectangle {
 
                     // DND toggle
                     Rectangle {
-                        implicitHeight: 24
-                        implicitWidth: dndLabel.implicitWidth + 14
+                        implicitHeight: Theme.pillHeight
+                        implicitWidth: dndLabel.implicitWidth + Theme.pillPaddingH
                         radius: Theme.pillRadius
                         color: Notifications.dnd
                             ? Theme.bgFocus
@@ -168,7 +172,7 @@ Rectangle {
                             anchors.centerIn: parent
                             text: "DND"
                             font.family: Theme.fontFamily
-                            font.pixelSize: 11
+                            font.pointSize: Theme.fontSizeCaption
                             font.weight: Notifications.dnd ? Font.DemiBold : Font.Normal
                             color: Notifications.dnd ? Theme.magenta : Theme.fgMuted
                         }
@@ -185,8 +189,8 @@ Rectangle {
                     // Clear all button
                     Rectangle {
                         visible: Notifications.history.length > 0
-                        implicitHeight: 24
-                        implicitWidth: clearLabel.implicitWidth + 14
+                        implicitHeight: Theme.pillHeight
+                        implicitWidth: clearLabel.implicitWidth + Theme.pillPaddingH
                         radius: Theme.pillRadius
                         color: clearArea.containsMouse ? Theme.red : Theme.bgSurface
 
@@ -195,9 +199,9 @@ Rectangle {
                             anchors.centerIn: parent
                             text: "Clear"
                             font.family: Theme.fontFamily
-                            font.pixelSize: 11
+                            font.pointSize: Theme.fontSizeCaption
                             font.weight: Font.Medium
-                            color: clearArea.containsMouse ? Theme.bgDark : Theme.fgMuted
+                            color: clearArea.containsMouse ? Theme.onAccent : Theme.fgMuted
                         }
 
                         MouseArea {
@@ -225,7 +229,7 @@ Rectangle {
                     horizontalAlignment: Text.AlignHCenter
                     text: Notifications.dnd ? "Do Not Disturb is active" : "No notifications"
                     font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.pointSize: Theme.fontSizeSmall
                     color: Theme.fgDim
                 }
 

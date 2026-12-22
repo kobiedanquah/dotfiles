@@ -64,8 +64,8 @@ Rectangle {
     }
 
     visible: adapter !== null
-    implicitHeight: 24
-    implicitWidth: pillRow.implicitWidth + 14
+    implicitHeight: Theme.pillHeight
+    implicitWidth: pillRow.implicitWidth + Theme.pillPaddingH
     radius: Theme.pillRadius
     color: (popupOpen || pillArea.containsMouse) ? Theme.bgSelected : Theme.bgSurface
     border.width: popupOpen ? 1 : 0
@@ -83,8 +83,8 @@ Rectangle {
         // Crisp drawn Bluetooth glyph (no icon font dependency)
         Canvas {
             id: btIcon
-            implicitWidth: 11
-            implicitHeight: 14
+            implicitWidth: Math.round(11 * Theme.uiScale)
+            implicitHeight: Math.round(14 * Theme.uiScale)
             Layout.alignment: Qt.AlignVCenter
 
             property color strokeColor: !root.btEnabled
@@ -92,22 +92,26 @@ Rectangle {
                 : (root.connectedCount > 0 ? Theme.blue : Theme.fgMuted)
 
             onStrokeColorChanged: requestPaint()
+            onWidthChanged: requestPaint()
+            onHeightChanged: requestPaint()
 
             onPaint: {
                 const ctx = getContext("2d");
                 ctx.reset();
+                const sx = width / 11.0;
+                const sy = height / 14.0;
                 ctx.strokeStyle = strokeColor;
-                ctx.lineWidth = 1.4;
+                ctx.lineWidth = Math.max(1.2, 1.4 * Theme.uiScale);
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
 
                 ctx.beginPath();
-                ctx.moveTo(2.2, 4.2);
-                ctx.lineTo(8.8, 9.8);
-                ctx.lineTo(5.5, 12.6);
-                ctx.lineTo(5.5, 1.4);
-                ctx.lineTo(8.8, 4.2);
-                ctx.lineTo(2.2, 9.8);
+                ctx.moveTo(2.2 * sx, 4.2 * sy);
+                ctx.lineTo(8.8 * sx, 9.8 * sy);
+                ctx.lineTo(5.5 * sx, 12.6 * sy);
+                ctx.lineTo(5.5 * sx, 1.4 * sy);
+                ctx.lineTo(8.8 * sx, 4.2 * sy);
+                ctx.lineTo(2.2 * sx, 9.8 * sy);
                 ctx.stroke();
             }
         }
@@ -116,7 +120,7 @@ Rectangle {
             visible: !root.btEnabled || root.connectedCount > 0
             text: !root.btEnabled ? "Off" : String(root.connectedCount)
             font.family: Theme.monoFont
-            font.pixelSize: Theme.fontSizeSmall
+            font.pointSize: Theme.fontSizeSmall
             font.weight: root.connectedCount > 0 ? Font.DemiBold : Font.Normal
             color: !root.btEnabled ? Theme.fgDim : Theme.blue
         }
@@ -142,8 +146,8 @@ Rectangle {
         id: popup
         visible: root.popupOpen
         color: "transparent"
-        implicitWidth: 300
-        implicitHeight: Math.min(420, popupBody.implicitHeight + 24)
+        implicitWidth: Theme.popupWidth
+        implicitHeight: Math.min(Math.round(420 * Theme.uiScale), popupBody.implicitHeight + 24)
 
         anchor {
             item: root
@@ -173,7 +177,7 @@ Rectangle {
                     Text {
                         text: "Bluetooth"
                         font.family: Theme.fontFamily
-                        font.pixelSize: Theme.fontSize
+                        font.pointSize: Theme.fontSize
                         font.weight: Font.DemiBold
                         color: Theme.fg
                     }
@@ -183,8 +187,8 @@ Rectangle {
                     // Scan toggle
                     Rectangle {
                         visible: root.btEnabled
-                        implicitHeight: 24
-                        implicitWidth: scanLabel.implicitWidth + 14
+                        implicitHeight: Theme.pillHeight
+                        implicitWidth: scanLabel.implicitWidth + Theme.pillPaddingH
                         radius: Theme.pillRadius
                         color: root.discovering ? Theme.bgFocus : (scanArea.containsMouse ? Theme.bgSelected : Theme.bgSurface)
                         border.width: root.discovering ? 1 : 0
@@ -195,7 +199,7 @@ Rectangle {
                             anchors.centerIn: parent
                             text: root.discovering ? "Scanning..." : "Scan"
                             font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSizeSmall
+                            font.pointSize: Theme.fontSizeSmall
                             color: root.discovering ? Theme.cyan : Theme.fgMuted
                         }
 
@@ -227,7 +231,7 @@ Rectangle {
                             radius: 8
                             anchors.verticalCenter: parent.verticalCenter
                             x: root.btEnabled ? parent.width - width - 3 : 3
-                            color: root.btEnabled ? Theme.bgDark : Theme.fgDim
+                            color: root.btEnabled ? Theme.onAccent : Theme.fgDim
 
                             Behavior on x {
                                 NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
@@ -262,7 +266,7 @@ Rectangle {
                         Layout.alignment: Qt.AlignHCenter
                         text: "Bluetooth is turned off"
                         font.family: Theme.fontFamily
-                        font.pixelSize: Theme.fontSizeSmall
+                        font.pointSize: Theme.fontSizeSmall
                         color: Theme.fgDim
                     }
                 }
@@ -276,7 +280,7 @@ Rectangle {
                     horizontalAlignment: Text.AlignHCenter
                     text: root.discovering ? "Searching for nearby devices..." : "No devices found. Click Scan to search."
                     font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.pointSize: Theme.fontSizeSmall
                     color: Theme.fgDim
                 }
 
@@ -305,7 +309,7 @@ Rectangle {
                                     || modelData.state === BluetoothDeviceState.Disconnecting
 
                                 Layout.fillWidth: true
-                                implicitHeight: 46
+                                implicitHeight: Math.max(46, Math.round(Theme.lineHeight * 2.5 + 10))
                                 radius: Theme.pillRadius
                                 color: modelData.connected
                                     ? Theme.bgFocus
@@ -339,7 +343,7 @@ Rectangle {
                                             text: devRow.modelData.name || devRow.modelData.deviceName || devRow.modelData.address
                                             elide: Text.ElideRight
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: Theme.fontSizeSmall
+                                            font.pointSize: Theme.fontSizeSmall
                                             font.weight: devRow.modelData.connected ? Font.DemiBold : Font.Medium
                                             color: Theme.fg
                                         }
@@ -349,15 +353,15 @@ Rectangle {
                                             text: root.deviceStatusText(devRow.modelData)
                                             elide: Text.ElideRight
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 11
+                                            font.pointSize: Theme.fontSizeCaption
                                             color: devRow.modelData.connected ? Theme.cyan : Theme.fgDim
                                         }
                                     }
 
                                     // Connect / Disconnect / Pair button
                                     Rectangle {
-                                        implicitHeight: 24
-                                        implicitWidth: actionText.implicitWidth + 14
+                                        implicitHeight: Theme.pillHeight
+                                        implicitWidth: actionText.implicitWidth + Theme.pillPaddingH
                                         radius: Theme.pillRadius
                                         color: {
                                             if (devRow.isBusy) return Theme.bgDark;
@@ -376,11 +380,11 @@ Rectangle {
                                                 return "Pair";
                                             }
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 11
+                                            font.pointSize: Theme.fontSizeCaption
                                             font.weight: Font.Medium
                                             color: {
-                                                if (devRow.modelData.connected && actionArea.containsMouse) return Theme.bgDark;
-                                                if (!devRow.modelData.connected && !devRow.isBusy && actionArea.containsMouse) return Theme.bgDark;
+                                                if (devRow.modelData.connected && actionArea.containsMouse) return Theme.onAccent;
+                                                if (!devRow.modelData.connected && !devRow.isBusy && actionArea.containsMouse) return Theme.onAccent;
                                                 return Theme.fg;
                                             }
                                         }
@@ -408,8 +412,8 @@ Rectangle {
                                     // Forget button for paired/disconnected devices
                                     Rectangle {
                                         visible: (devRow.modelData.paired || devRow.modelData.bonded) && !devRow.modelData.connected && !devRow.isBusy
-                                        implicitWidth: 24
-                                        implicitHeight: 24
+                                        implicitWidth: Theme.pillHeight
+                                        implicitHeight: Theme.pillHeight
                                         radius: Theme.pillRadius
                                         color: forgetArea.containsMouse ? Theme.red : Theme.bgDark
 
@@ -417,9 +421,9 @@ Rectangle {
                                             anchors.centerIn: parent
                                             text: "×"
                                             font.family: Theme.monoFont
-                                            font.pixelSize: 13
+                                            font.pointSize: Theme.fontSize
                                             font.weight: Font.Bold
-                                            color: forgetArea.containsMouse ? Theme.bgDark : Theme.fgMuted
+                                            color: forgetArea.containsMouse ? Theme.onAccent : Theme.fgMuted
                                         }
 
                                         MouseArea {

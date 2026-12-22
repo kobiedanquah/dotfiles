@@ -42,8 +42,8 @@ Item {
                 readonly property bool hasWindows: modelData.active_window_id !== null && modelData.active_window_id !== undefined
                 readonly property string labelText: modelData.name ? `${modelData.idx}: ${modelData.name}` : String(modelData.idx)
 
-                implicitHeight: 22
-                implicitWidth: Math.max(isFocused ? 30 : 24, label.implicitWidth + 14)
+                implicitHeight: Theme.pillHeight - 2
+                implicitWidth: Math.max(Math.round((isFocused ? 30 : 24) * Theme.uiScale), label.implicitWidth + Theme.pillPaddingH)
                 radius: Theme.pillRadius
 
                 color: {
@@ -71,10 +71,10 @@ Item {
                     anchors.centerIn: parent
                     text: pill.labelText
                     font.family: Theme.monoFont
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.pointSize: Theme.fontSizeSmall
                     font.weight: (pill.isFocused || pill.isActive) ? Font.DemiBold : Font.Normal
                     color: {
-                        if (pill.isFocused || pill.isUrgent) return Theme.bgDark;
+                        if (pill.isFocused || pill.isUrgent) return Theme.onAccent;
                         if (pill.isActive) return Theme.fg;
                         if (pill.hasWindows) return Theme.fgMuted;
                         return Theme.fgDim;

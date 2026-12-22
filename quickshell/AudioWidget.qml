@@ -89,8 +89,8 @@ Rectangle {
     }
 
     visible: sink !== null || audioSinks.length > 0
-    implicitHeight: 24
-    implicitWidth: pillRow.implicitWidth + 14
+    implicitHeight: Theme.pillHeight
+    implicitWidth: pillRow.implicitWidth + Theme.pillPaddingH
     radius: Theme.pillRadius
     color: (popupOpen || pillArea.containsMouse) ? Theme.bgSelected : Theme.bgSurface
     border.width: popupOpen ? 1 : 0
@@ -121,11 +121,11 @@ Rectangle {
                     required property int index
                     readonly property bool active: !root.muted && root.volumePercent >= (index === 0 ? 1 : (index === 1 ? 35 : 70))
 
-                    width: 3
-                    height: 5 + index * 3
+                    width: Math.max(2, Math.round(3 * Theme.uiScale))
+                    height: Math.round((5 + index * 3) * Theme.uiScale)
                     anchors.bottom: parent.bottom
                     radius: 1
-                    color: active ? root.accentColor : (root.muted ? Qt.rgba(247 / 255, 118 / 255, 142 / 255, 0.35) : Theme.fgDim)
+                    color: active ? root.accentColor : (root.muted ? Qt.rgba(Theme.red.r, Theme.red.g, Theme.red.b, 0.35) : Theme.fgDim)
 
                     Behavior on color {
                         ColorAnimation { duration: 100 }
@@ -137,7 +137,7 @@ Rectangle {
         Text {
             text: root.muted ? "Mute" : `${root.volumePercent}%`
             font.family: Theme.monoFont
-            font.pixelSize: Theme.fontSizeSmall
+            font.pointSize: Theme.fontSizeSmall
             font.weight: Font.Medium
             color: root.muted ? Theme.red : Theme.fg
         }
@@ -173,8 +173,8 @@ Rectangle {
         id: popup
         visible: root.popupOpen
         color: "transparent"
-        implicitWidth: 320
-        implicitHeight: Math.min(460, popupBody.implicitHeight + 24)
+        implicitWidth: Theme.popupWidth
+        implicitHeight: Math.min(Math.round(460 * Theme.uiScale), popupBody.implicitHeight + 24)
 
         anchor {
             item: root
@@ -208,7 +208,7 @@ Rectangle {
                         Text {
                             text: "Sound"
                             font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSize
+                            font.pointSize: Theme.fontSize
                             font.weight: Font.DemiBold
                             color: Theme.fg
                         }
@@ -218,15 +218,15 @@ Rectangle {
                             text: root.nodeLabel(root.sink)
                             elide: Text.ElideRight
                             font.family: Theme.fontFamily
-                            font.pixelSize: 11
+                            font.pointSize: Theme.fontSizeCaption
                             color: Theme.fgMuted
                         }
                     }
 
                     // Mute toggle button
                     Rectangle {
-                        implicitHeight: 24
-                        implicitWidth: muteBtnLabel.implicitWidth + 14
+                        implicitHeight: Theme.pillHeight
+                        implicitWidth: muteBtnLabel.implicitWidth + Theme.pillPaddingH
                         radius: Theme.pillRadius
                         color: root.muted
                             ? Theme.red
@@ -237,9 +237,9 @@ Rectangle {
                             anchors.centerIn: parent
                             text: root.muted ? "Muted" : "Mute"
                             font.family: Theme.fontFamily
-                            font.pixelSize: 11
+                            font.pointSize: Theme.fontSizeCaption
                             font.weight: Font.Medium
-                            color: root.muted ? Theme.bgDark : Theme.fgMuted
+                            color: root.muted ? Theme.onAccent : Theme.fgMuted
                         }
 
                         MouseArea {
@@ -273,11 +273,11 @@ Rectangle {
                     }
 
                     Text {
-                        Layout.preferredWidth: 38
+                        Layout.preferredWidth: Math.round(42 * Theme.uiScale)
                         horizontalAlignment: Text.AlignRight
                         text: `${root.volumePercent}%`
                         font.family: Theme.monoFont
-                        font.pixelSize: Theme.fontSizeSmall
+                        font.pointSize: Theme.fontSizeSmall
                         font.weight: Font.Medium
                         color: root.muted ? Theme.red : Theme.fg
                     }
@@ -301,7 +301,7 @@ Rectangle {
                             readonly property bool selected: root.activeTab === modelData.idx
 
                             Layout.fillWidth: true
-                            implicitHeight: 26
+                            implicitHeight: Theme.pillHeight + 2
                             radius: Theme.pillRadius
                             color: selected ? Theme.bgFocus : (tabArea.containsMouse ? Theme.bgSelected : Theme.bgSurface)
                             border.width: selected ? 1 : 0
@@ -311,7 +311,7 @@ Rectangle {
                                 anchors.centerIn: parent
                                 text: tabBtn.modelData.label
                                 font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fontSizeSmall
+                                font.pointSize: Theme.fontSizeSmall
                                 font.weight: tabBtn.selected ? Font.DemiBold : Font.Normal
                                 color: tabBtn.selected ? Theme.fg : Theme.fgMuted
                             }
@@ -353,7 +353,7 @@ Rectangle {
                             horizontalAlignment: Text.AlignHCenter
                             text: "No output devices found"
                             font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSizeSmall
+                            font.pointSize: Theme.fontSizeSmall
                             color: Theme.fgDim
                         }
 
@@ -366,7 +366,7 @@ Rectangle {
                                 readonly property bool isDefault: root.sink !== null && root.sink.id === modelData.id
 
                                 Layout.fillWidth: true
-                                implicitHeight: 34
+                                implicitHeight: Theme.pillHeight + 10
                                 radius: Theme.pillRadius
                                 color: isDefault ? Theme.bgFocus : (sinkArea.containsMouse ? Theme.bgSelected : Theme.bgSurface)
                                 border.width: isDefault ? 1 : 0
@@ -390,7 +390,7 @@ Rectangle {
                                         text: root.nodeLabel(sinkItem.modelData)
                                         elide: Text.ElideRight
                                         font.family: Theme.fontFamily
-                                        font.pixelSize: Theme.fontSizeSmall
+                                        font.pointSize: Theme.fontSizeSmall
                                         font.weight: sinkItem.isDefault ? Font.DemiBold : Font.Normal
                                         color: sinkItem.isDefault ? Theme.fg : Theme.fgMuted
                                     }
@@ -424,13 +424,13 @@ Rectangle {
                             text: root.nodeLabel(root.source)
                             elide: Text.ElideRight
                             font.family: Theme.fontFamily
-                            font.pixelSize: 11
+                            font.pointSize: Theme.fontSizeCaption
                             color: Theme.fgMuted
                         }
 
                         Rectangle {
-                            implicitHeight: 22
-                            implicitWidth: micMuteLabel.implicitWidth + 12
+                            implicitHeight: Theme.pillHeight - 2
+                            implicitWidth: micMuteLabel.implicitWidth + Theme.pillPaddingH
                             radius: Theme.pillRadius
                             color: root.inputMuted
                                 ? Theme.red
@@ -441,9 +441,9 @@ Rectangle {
                                 anchors.centerIn: parent
                                 text: root.inputMuted ? "Muted" : "Mute"
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 11
+                                font.pointSize: Theme.fontSizeCaption
                                 font.weight: Font.Medium
-                                color: root.inputMuted ? Theme.bgDark : Theme.fgMuted
+                                color: root.inputMuted ? Theme.onAccent : Theme.fgMuted
                             }
 
                             MouseArea {
@@ -477,11 +477,11 @@ Rectangle {
                         }
 
                         Text {
-                            Layout.preferredWidth: 38
+                            Layout.preferredWidth: Math.round(42 * Theme.uiScale)
                             horizontalAlignment: Text.AlignRight
                             text: `${root.inputPercent}%`
                             font.family: Theme.monoFont
-                            font.pixelSize: Theme.fontSizeSmall
+                            font.pointSize: Theme.fontSizeSmall
                             color: root.inputMuted ? Theme.red : Theme.fg
                         }
                     }
@@ -504,7 +504,7 @@ Rectangle {
                                 horizontalAlignment: Text.AlignHCenter
                                 text: "No input devices found"
                                 font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fontSizeSmall
+                                font.pointSize: Theme.fontSizeSmall
                                 color: Theme.fgDim
                             }
 
@@ -517,7 +517,7 @@ Rectangle {
                                     readonly property bool isDefault: root.source !== null && root.source.id === modelData.id
 
                                     Layout.fillWidth: true
-                                    implicitHeight: 34
+                                    implicitHeight: Theme.pillHeight + 10
                                     radius: Theme.pillRadius
                                     color: isDefault ? Theme.bgFocus : (srcArea.containsMouse ? Theme.bgSelected : Theme.bgSurface)
                                     border.width: isDefault ? 1 : 0
@@ -541,7 +541,7 @@ Rectangle {
                                             text: root.nodeLabel(srcItem.modelData)
                                             elide: Text.ElideRight
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: Theme.fontSizeSmall
+                                            font.pointSize: Theme.fontSizeSmall
                                             font.weight: srcItem.isDefault ? Font.DemiBold : Font.Normal
                                             color: srcItem.isDefault ? Theme.fg : Theme.fgMuted
                                         }
@@ -582,7 +582,7 @@ Rectangle {
                             horizontalAlignment: Text.AlignHCenter
                             text: "No active audio streams"
                             font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSizeSmall
+                            font.pointSize: Theme.fontSizeSmall
                             color: Theme.fgDim
                         }
 
@@ -617,13 +617,13 @@ Rectangle {
                                             text: root.streamLabel(streamCard.modelData)
                                             elide: Text.ElideRight
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: Theme.fontSizeSmall
+                                            font.pointSize: Theme.fontSizeSmall
                                             font.weight: Font.Medium
                                             color: Theme.fg
                                         }
 
                                         Rectangle {
-                                            implicitHeight: 20
+                                            implicitHeight: Theme.pillHeight - 4
                                             implicitWidth: sMuteLabel.implicitWidth + 10
                                             radius: 4
                                             color: streamCard.isMuted ? Theme.red : Theme.bgDark
@@ -633,8 +633,8 @@ Rectangle {
                                                 anchors.centerIn: parent
                                                 text: streamCard.isMuted ? "Muted" : "Mute"
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 10
-                                                color: streamCard.isMuted ? Theme.bgDark : Theme.fgMuted
+                                                font.pointSize: Theme.fontSizeCaption
+                                                color: streamCard.isMuted ? Theme.onAccent : Theme.fgMuted
                                             }
 
                                             MouseArea {
@@ -669,11 +669,11 @@ Rectangle {
                                         }
 
                                         Text {
-                                            Layout.preferredWidth: 34
+                                            Layout.preferredWidth: Math.round(38 * Theme.uiScale)
                                             horizontalAlignment: Text.AlignRight
                                             text: `${streamCard.pct}%`
                                             font.family: Theme.monoFont
-                                            font.pixelSize: 11
+                                            font.pointSize: Theme.fontSizeCaption
                                             color: streamCard.isMuted ? Theme.red : Theme.fgMuted
                                         }
                                     }

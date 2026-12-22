@@ -62,8 +62,8 @@ Rectangle {
     }
 
     visible: trayRepeater.count > 0
-    implicitHeight: 24
-    implicitWidth: row.implicitWidth + 10
+    implicitHeight: Theme.pillHeight
+    implicitWidth: row.implicitWidth + Math.round(10 * Theme.uiScale)
     radius: Theme.pillRadius
     color: Theme.bgSurface
 
@@ -81,8 +81,8 @@ Rectangle {
                 required property SystemTrayItem modelData
                 readonly property bool isMenuOpen: root.popupOpen && root.activeTrayItem === modelData
 
-                implicitWidth: 22
-                implicitHeight: 20
+                implicitWidth: Theme.pillHeight - 2
+                implicitHeight: Theme.pillHeight - 4
                 radius: 4
                 color: isMenuOpen ? Theme.bgFocus : (mouseArea.containsMouse ? Theme.bgSelected : "transparent")
                 border.width: isMenuOpen ? 1 : 0
@@ -95,7 +95,7 @@ Rectangle {
                 IconImage {
                     anchors.centerIn: parent
                     source: trayItem.modelData.icon
-                    implicitSize: 15
+                    implicitSize: Theme.iconSize
                     mipmap: true
                 }
 
@@ -140,8 +140,8 @@ Rectangle {
         id: menuPopup
         visible: root.popupOpen && root.activeAnchorItem !== null && root.currentMenuHandle !== null
         color: "transparent"
-        implicitWidth: 240
-        implicitHeight: Math.min(400, menuBody.implicitHeight + 16)
+        implicitWidth: Theme.popupWidthCompact
+        implicitHeight: Math.min(Math.round(400 * Theme.uiScale), menuBody.implicitHeight + 16)
 
         anchor {
             item: root.activeAnchorItem ?? root
@@ -166,7 +166,7 @@ Rectangle {
                 // Header (app name or submenu back button)
                 Rectangle {
                     Layout.fillWidth: true
-                    implicitHeight: 26
+                    implicitHeight: Theme.pillHeight + 2
                     radius: Theme.pillRadius
                     color: (root.inSubmenu && backArea.containsMouse) ? Theme.bgSelected : "transparent"
 
@@ -180,7 +180,7 @@ Rectangle {
                             visible: root.inSubmenu
                             text: "←"
                             font.family: Theme.monoFont
-                            font.pixelSize: Theme.fontSizeSmall
+                            font.pointSize: Theme.fontSizeSmall
                             font.weight: Font.Bold
                             color: Theme.blue
                         }
@@ -190,7 +190,7 @@ Rectangle {
                             text: root.headerTitle()
                             elide: Text.ElideRight
                             font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSizeSmall
+                            font.pointSize: Theme.fontSizeSmall
                             font.weight: Font.DemiBold
                             color: root.inSubmenu ? Theme.blue : Theme.fgMuted
                         }
@@ -233,7 +233,7 @@ Rectangle {
                                 required property QsMenuEntry modelData
 
                                 Layout.fillWidth: true
-                                implicitHeight: modelData.isSeparator ? 9 : 28
+                                implicitHeight: modelData.isSeparator ? 9 : (Theme.pillHeight + 4)
 
                                 // Separator
                                 Rectangle {
@@ -282,7 +282,7 @@ Rectangle {
                                                 width: entryWrapper.modelData.buttonType === QsMenuButtonType.RadioButton ? 4 : 6
                                                 height: width
                                                 radius: width / 2
-                                                color: Theme.bgDark
+                                                color: Theme.onAccent
                                             }
                                         }
 
@@ -290,7 +290,7 @@ Rectangle {
                                         IconImage {
                                             visible: entryWrapper.modelData.icon.length > 0
                                             source: entryWrapper.modelData.icon
-                                            implicitSize: 14
+                                            implicitSize: Theme.iconSize
                                             mipmap: true
                                         }
 
@@ -300,7 +300,7 @@ Rectangle {
                                             text: entryWrapper.modelData.text
                                             elide: Text.ElideRight
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: Theme.fontSizeSmall
+                                            font.pointSize: Theme.fontSizeSmall
                                             color: entryWrapper.modelData.enabled ? Theme.fg : Theme.fgDim
                                         }
 
@@ -309,7 +309,7 @@ Rectangle {
                                             visible: entryWrapper.modelData.hasChildren
                                             text: "›"
                                             font.family: Theme.monoFont
-                                            font.pixelSize: 14
+                                            font.pointSize: Theme.fontSize
                                             font.weight: Font.Bold
                                             color: Theme.fgMuted
                                         }

@@ -82,7 +82,7 @@ Rectangle {
             IconImage {
                 visible: root.resolvedIcon.length > 0
                 source: root.resolvedIcon
-                implicitSize: 16
+                implicitSize: Theme.iconSize
                 mipmap: true
             }
 
@@ -91,7 +91,7 @@ Rectangle {
                 text: (root.notif && root.notif.appName) ? root.notif.appName : "Notification"
                 elide: Text.ElideRight
                 font.family: Theme.fontFamily
-                font.pixelSize: 11
+                font.pointSize: Theme.fontSizeCaption
                 font.weight: Font.Medium
                 color: root.isCritical ? Theme.red : Theme.fgMuted
             }
@@ -99,13 +99,13 @@ Rectangle {
             Text {
                 text: root.entry ? Notifications.formatTime(root.entry.receivedAt) : ""
                 font.family: Theme.monoFont
-                font.pixelSize: 10
+                font.pointSize: Theme.fontSizeCaption
                 color: Theme.fgDim
             }
 
             Rectangle {
-                implicitWidth: 18
-                implicitHeight: 18
+                implicitWidth: Math.round(20 * Theme.uiScale)
+                implicitHeight: Math.round(20 * Theme.uiScale)
                 radius: 4
                 color: closeArea.containsMouse ? Theme.bgSelected : "transparent"
 
@@ -113,7 +113,7 @@ Rectangle {
                     anchors.centerIn: parent
                     text: "×"
                     font.family: Theme.monoFont
-                    font.pixelSize: 12
+                    font.pointSize: Theme.fontSizeSmall
                     font.weight: Font.Bold
                     color: closeArea.containsMouse ? Theme.fg : Theme.fgDim
                 }
@@ -144,7 +144,7 @@ Rectangle {
             maximumLineCount: root.isToast ? 2 : 4
             elide: Text.ElideRight
             font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSizeSmall
+            font.pointSize: Theme.fontSizeSmall
             font.weight: Font.DemiBold
             color: Theme.fg
         }
@@ -158,7 +158,7 @@ Rectangle {
             maximumLineCount: root.isToast ? 3 : 8
             elide: Text.ElideRight
             font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSizeSmall
+            font.pointSize: Theme.fontSizeSmall
             color: Theme.fgMuted
         }
 
@@ -177,7 +177,7 @@ Rectangle {
                     required property NotificationAction modelData
 
                     Layout.fillWidth: true
-                    implicitHeight: 24
+                    implicitHeight: Theme.pillHeight
                     radius: Theme.pillRadius
                     color: actionArea.containsMouse ? Theme.blue : (root.isToast ? Theme.bgSurface : Theme.bgDark)
 
@@ -192,9 +192,9 @@ Rectangle {
                         elide: Text.ElideRight
                         text: actionBtn.modelData.text
                         font.family: Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pointSize: Theme.fontSizeCaption
                         font.weight: Font.Medium
-                        color: actionArea.containsMouse ? Theme.bgDark : Theme.fg
+                        color: actionArea.containsMouse ? Theme.onAccent : Theme.fg
                     }
 
                     MouseArea {

@@ -31,10 +31,10 @@ Item {
         // Overview badge when Niri overview is open
         Rectangle {
             visible: Niri.overviewOpen
-            implicitHeight: 20
-            implicitWidth: overviewLabel.implicitWidth + 12
+            implicitHeight: Theme.pillHeight - 2
+            implicitWidth: overviewLabel.implicitWidth + Theme.pillPaddingH
             radius: Theme.pillRadius
-            color: Qt.rgba(187 / 255, 154 / 255, 247 / 255, 0.2)
+            color: Qt.rgba(Theme.magenta.r, Theme.magenta.g, Theme.magenta.b, 0.2)
             border.width: 1
             border.color: Theme.magenta
 
@@ -43,7 +43,7 @@ Item {
                 anchors.centerIn: parent
                 text: "Overview"
                 font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeSmall
+                font.pointSize: Theme.fontSizeSmall
                 font.weight: Font.DemiBold
                 color: Theme.magenta
             }
@@ -52,8 +52,8 @@ Item {
         // App badge
         Rectangle {
             visible: !Niri.overviewOpen && root.activeWindow !== null && !!root.activeWindow.app_id
-            implicitHeight: 20
-            implicitWidth: appLabel.implicitWidth + 12
+            implicitHeight: Theme.pillHeight - 2
+            implicitWidth: appLabel.implicitWidth + Theme.pillPaddingH
             radius: Theme.pillRadius
             color: root.outputFocused ? Theme.bgFocus : Theme.bgSurface
 
@@ -62,7 +62,7 @@ Item {
                 anchors.centerIn: parent
                 text: root.activeWindow ? root.formatAppId(root.activeWindow.app_id) : ""
                 font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeSmall
+                font.pointSize: Theme.fontSizeSmall
                 font.weight: Font.Medium
                 color: root.outputFocused ? Theme.cyan : Theme.fgMuted
             }
@@ -76,7 +76,7 @@ Item {
             text: root.activeWindow ? (root.activeWindow.title ?? "") : ""
             elide: Text.ElideRight
             font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSize
+            font.pointSize: Theme.fontSize
             font.weight: root.outputFocused ? Font.Medium : Font.Normal
             color: root.outputFocused ? Theme.fg : Theme.fgMuted
         }

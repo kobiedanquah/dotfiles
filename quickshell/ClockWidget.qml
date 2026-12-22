@@ -5,10 +5,10 @@ import QtQuick.Layouts
 Rectangle {
     id: root
 
-    property bool showSeconds: false
+    property bool showFullDateTime: false
 
-    implicitHeight: 24
-    implicitWidth: row.implicitWidth + 14
+    implicitHeight: Theme.pillHeight
+    implicitWidth: row.implicitWidth + Theme.pillPaddingH
     radius: Theme.pillRadius
     color: mouseArea.containsMouse ? Theme.bgSelected : Theme.bgSurface
 
@@ -16,27 +16,32 @@ Rectangle {
         ColorAnimation { duration: 120 }
     }
 
+    Behavior on implicitWidth {
+        NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
+    }
+
     SystemClock {
         id: clock
-        precision: root.showSeconds ? SystemClock.Seconds : SystemClock.Minutes
+        precision: root.showFullDateTime ? SystemClock.Seconds : SystemClock.Minutes
     }
 
     RowLayout {
         id: row
         anchors.centerIn: parent
-        spacing: 6
+        spacing: 8
 
         Text {
-            text: Qt.formatDateTime(clock.date, "ddd MMM d")
+            visible: root.showFullDateTime
+            text: Qt.formatDateTime(clock.date, "ddd, MMM d, yyyy")
             font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSizeSmall
+            font.pointSize: Theme.fontSizeSmall
             color: Theme.fgMuted
         }
 
         Text {
-            text: Qt.formatDateTime(clock.date, root.showSeconds ? "HH:mm:ss" : "HH:mm")
+            text: Qt.formatDateTime(clock.date, root.showFullDateTime ? "HH:mm:ss" : "HH:mm")
             font.family: Theme.monoFont
-            font.pixelSize: Theme.fontSizeSmall
+            font.pointSize: Theme.fontSizeSmall
             font.weight: Font.DemiBold
             color: Theme.fg
         }
@@ -47,6 +52,6 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.showSeconds = !root.showSeconds
+        onClicked: root.showFullDateTime = !root.showFullDateTime
     }
 }

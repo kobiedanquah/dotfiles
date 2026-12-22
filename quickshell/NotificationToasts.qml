@@ -33,7 +33,7 @@ PanelWindow {
         bottom: 0
     }
 
-    implicitWidth: 340
+    implicitWidth: Theme.popupWidthWide
     implicitHeight: Math.max(1, toastCol.implicitHeight)
 
     ColumnLayout {
