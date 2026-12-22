@@ -149,6 +149,12 @@ PanelWindow {
                 onCloseRequested: bar.closePopup("tray")
             }
 
+            NetworkWidget {
+                popupOpen: bar.activePopup === "network"
+                onToggleRequested: bar.togglePopup("network")
+                onCloseRequested: bar.closePopup("network")
+            }
+
             BluetoothWidget {
                 popupOpen: bar.activePopup === "bluetooth"
                 onToggleRequested: bar.togglePopup("bluetooth")

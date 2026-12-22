@@ -132,7 +132,7 @@ layer-rule {
     geometry-corner-radius 0
 }
 overview {
-   // backdrop-color "#957FB8"
+    backdrop-color "#1a1f29"
 }
 binds {
     Mod+Shift+Slash {
