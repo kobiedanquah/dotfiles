@@ -24,7 +24,7 @@ Item {
         : ""
     readonly property bool hasContent: appName.length > 0
 
-    implicitWidth: pill.implicitWidth
+    implicitWidth: hasContent ? (appLabel.implicitWidth + Theme.pillPaddingH) : 0
     implicitHeight: pill.implicitHeight
     clip: true
 
@@ -34,7 +34,8 @@ Item {
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
         implicitHeight: Theme.pillHeight - 2
-        implicitWidth: Math.min(root.width, appLabel.implicitWidth + Theme.pillPaddingH)
+        width: Math.min(root.width, appLabel.implicitWidth + Theme.pillPaddingH)
+        height: implicitHeight
         radius: Theme.pillRadius
         color: root.outputFocused ? Theme.bgFocus : Theme.bgSurface
 

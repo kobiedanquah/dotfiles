@@ -88,115 +88,185 @@ PanelWindow {
     implicitHeight: Theme.barHeight
     color: "transparent"
 
-    Rectangle {
+    Item {
         id: surface
         anchors.fill: parent
-        radius: Theme.radius
-        color: Theme.bgBar
 
-        // Clicking empty bar space closes any open popup
+        // Clicking transparent space between islands closes any open popup
         MouseArea {
             anchors.fill: parent
             enabled: bar.activePopup !== ""
             onClicked: bar.closePopup("")
         }
 
-        // Left: Niri workspaces + active window title
-        Workspaces {
-            id: workspaces
-            screenName: bar.screen ? bar.screen.name : ""
-            anchors.left: parent.left
-            anchors.leftMargin: Theme.paddingH
-            anchors.verticalCenter: parent.verticalCenter
-        }
-
+        // --- Left Island: Workspaces + Active App ---
         Rectangle {
-            id: leftDivider
-            visible: windowTitle.hasContent && windowTitle.width > 40
-            anchors.left: workspaces.right
-            anchors.leftMargin: Theme.paddingH
+            id: leftIsland
+            anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
-            width: 1
-            height: Math.round(Theme.pillHeight * 0.6)
-            color: Theme.border
-        }
-
-        WindowTitle {
-            id: windowTitle
-            screenName: bar.screen ? bar.screen.name : ""
-            anchors.left: leftDivider.right
-            anchors.leftMargin: Theme.paddingH
-            anchors.verticalCenter: parent.verticalCenter
-            width: Math.max(0, centerSlot.x - (workspaces.x + workspaces.implicitWidth + Theme.paddingH * 3 + 4))
             height: parent.height
+            implicitWidth: leftContent.implicitWidth + Theme.paddingH * 2
+            radius: Theme.radius
+            color: Theme.bgBar
+
+            Behavior on implicitWidth {
+                NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+            }
+
+            // Subtle top inner rim highlight
+            Rectangle {
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: Theme.radius
+                anchors.rightMargin: Theme.radius
+                height: 1
+                color: Qt.rgba(1, 1, 1, 0.06)
+            }
+
+            RowLayout {
+                id: leftContent
+                anchors.left: parent.left
+                anchors.leftMargin: Theme.paddingH
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: Theme.paddingH
+
+                Workspaces {
+                    id: workspaces
+                    screenName: bar.screen ? bar.screen.name : ""
+                }
+
+                Rectangle {
+                    id: leftDivider
+                    visible: windowTitle.hasContent && windowTitle.maxAllowedWidth > 40
+                    implicitWidth: 1
+                    implicitHeight: Math.round(Theme.pillHeight * 0.6)
+                    color: Theme.border
+                }
+
+                WindowTitle {
+                    id: windowTitle
+                    screenName: bar.screen ? bar.screen.name : ""
+                    readonly property int maxAllowedWidth: Math.max(0, centerIsland.x - (workspaces.implicitWidth + Theme.paddingH * 4 + 16))
+                    visible: hasContent && maxAllowedWidth > 40
+                    Layout.preferredWidth: Math.min(implicitWidth, maxAllowedWidth)
+                    Layout.maximumWidth: maxAllowedWidth
+                    Layout.preferredHeight: Theme.barHeight
+                }
+            }
         }
 
-        // Center: Clock + active Media controls (when playing/paused)
-        RowLayout {
-            id: centerSlot
+        // --- Center Island: Clock + Active Media ---
+        Rectangle {
+            id: centerIsland
             anchors.centerIn: parent
-            spacing: 6
+            height: parent.height
+            implicitWidth: centerSlot.implicitWidth + Theme.paddingH * 2
+            radius: Theme.radius
+            color: Theme.bgBar
 
-            ClockWidget {
-                id: clock
-                popupOpen: bar.activePopup === "calendar"
-                onToggleRequested: bar.togglePopup("calendar")
-                onCloseRequested: bar.closePopup("calendar")
+            Behavior on implicitWidth {
+                NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
             }
 
             Rectangle {
-                visible: mediaWidget.visible
-                implicitWidth: 1
-                implicitHeight: Math.round(Theme.pillHeight * 0.6)
-                color: Theme.border
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: Theme.radius
+                anchors.rightMargin: Theme.radius
+                height: 1
+                color: Qt.rgba(1, 1, 1, 0.06)
             }
 
-            MediaWidget {
-                id: mediaWidget
-                // Dynamically clamp media title width so narrow screens (e.g. eDP-1) never crowd
-                maxTitleWidth: {
-                    const leftMin = workspaces.implicitWidth + Theme.paddingH * 3 + Math.round(90 * Theme.uiScale);
-                    const rightMin = rightSlot.implicitWidth + Theme.paddingH * 2;
-                    const maxHalf = Math.max(0, surface.width / 2 - Math.max(leftMin, rightMin) - 12);
-                    const overhead = clock.implicitWidth + Math.round(110 * Theme.uiScale);
-                    return Math.max(Math.round(56 * Theme.uiScale), Math.min(Math.round(160 * Theme.uiScale), Math.floor(maxHalf * 2 - overhead)));
+            RowLayout {
+                id: centerSlot
+                anchors.centerIn: parent
+                spacing: 6
+
+                ClockWidget {
+                    id: clock
+                    popupOpen: bar.activePopup === "calendar"
+                    onToggleRequested: bar.togglePopup("calendar")
+                    onCloseRequested: bar.closePopup("calendar")
                 }
-                popupOpen: bar.activePopup === "media"
-                onToggleRequested: bar.togglePopup("media")
-                onCloseRequested: bar.closePopup("media")
+
+                Rectangle {
+                    visible: mediaWidget.visible
+                    implicitWidth: 1
+                    implicitHeight: Math.round(Theme.pillHeight * 0.6)
+                    color: Theme.border
+                }
+
+                MediaWidget {
+                    id: mediaWidget
+                    // Dynamically clamp media title width so narrow screens (e.g. eDP-1) never crowd
+                    maxTitleWidth: {
+                        const leftMin = workspaces.implicitWidth + Theme.paddingH * 4 + Math.round(90 * Theme.uiScale);
+                        const rightMin = rightIsland.implicitWidth + 16;
+                        const maxHalf = Math.max(0, surface.width / 2 - Math.max(leftMin, rightMin) - 16);
+                        const overhead = clock.implicitWidth + Theme.paddingH * 2 + Math.round(120 * Theme.uiScale);
+                        return Math.max(Math.round(56 * Theme.uiScale), Math.min(Math.round(160 * Theme.uiScale), Math.floor(maxHalf * 2 - overhead)));
+                    }
+                    popupOpen: bar.activePopup === "media"
+                    onToggleRequested: bar.togglePopup("media")
+                    onCloseRequested: bar.closePopup("media")
+                }
             }
         }
 
-        // Right: System tray, Notifications, and grouped Control Center
-        RowLayout {
-            id: rightSlot
+        // --- Right Island: Tray + Notifications + Wallpapers + Control Center ---
+        Rectangle {
+            id: rightIsland
             anchors.right: parent.right
-            anchors.rightMargin: Theme.paddingH
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 6
+            height: parent.height
+            implicitWidth: rightSlot.implicitWidth + Theme.paddingH * 2
+            radius: Theme.radius
+            color: Theme.bgBar
 
-            SystemTrayWidget {
-                popupOpen: bar.activePopup === "tray"
-                onOpenRequested: bar.openPopup("tray")
-                onCloseRequested: bar.closePopup("tray")
+            Behavior on implicitWidth {
+                NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
             }
 
-            NotificationWidget {
-                popupOpen: bar.activePopup === "notifications"
-                onToggleRequested: bar.togglePopup("notifications")
-                onCloseRequested: bar.closePopup("notifications")
+            Rectangle {
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: Theme.radius
+                anchors.rightMargin: Theme.radius
+                height: 1
+                color: Qt.rgba(1, 1, 1, 0.06)
             }
 
-            AppearanceWidget {
-                popupOpen: bar.activePopup === "appearance"
-                onToggleRequested: bar.togglePopup("appearance")
-                onCloseRequested: bar.closePopup("appearance")
-            }
+            RowLayout {
+                id: rightSlot
+                anchors.centerIn: parent
+                spacing: 4
 
-            ControlCenter {
-                popupOpen: bar.activePopup === "controlcenter"
-                onToggleRequested: bar.togglePopup("controlcenter")
-                onCloseRequested: bar.closePopup("controlcenter")
+                SystemTrayWidget {
+                    popupOpen: bar.activePopup === "tray"
+                    onOpenRequested: bar.openPopup("tray")
+                    onCloseRequested: bar.closePopup("tray")
+                }
+
+                NotificationWidget {
+                    popupOpen: bar.activePopup === "notifications"
+                    onToggleRequested: bar.togglePopup("notifications")
+                    onCloseRequested: bar.closePopup("notifications")
+                }
+
+                AppearanceWidget {
+                    popupOpen: bar.activePopup === "appearance"
+                    onToggleRequested: bar.togglePopup("appearance")
+                    onCloseRequested: bar.closePopup("appearance")
+                }
+
+                ControlCenter {
+                    popupOpen: bar.activePopup === "controlcenter"
+                    onToggleRequested: bar.togglePopup("controlcenter")
+                    onCloseRequested: bar.closePopup("controlcenter")
+                }
             }
         }
     }
