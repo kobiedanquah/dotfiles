@@ -107,8 +107,8 @@ Rectangle {
         visible: root.popupOpen
         grabFocus: true
         color: "transparent"
-        implicitWidth: Math.round(284 * Theme.uiScale) + 24
-        implicitHeight: popupBody.implicitHeight + 24 + 28
+        implicitWidth: Math.round(296 * Theme.uiScale) + 24
+        implicitHeight: popupBody.implicitHeight + 32 + 28
 
         onVisibleChanged: {
             if (visible) {
@@ -122,7 +122,7 @@ Rectangle {
             item: root
             edges: Edges.Bottom
             gravity: Edges.Bottom
-            margins.top: 2
+            margins.top: 8
         }
 
         RectangularShadow {
@@ -177,8 +177,8 @@ Rectangle {
             ColumnLayout {
                 id: popupBody
                 anchors.fill: parent
-                anchors.margins: 12
-                spacing: 10
+                anchors.margins: 16
+                spacing: 14
 
                 // Live time & full date header
                 ColumnLayout {
@@ -300,8 +300,8 @@ Rectangle {
                 GridLayout {
                     Layout.fillWidth: true
                     columns: 7
-                    columnSpacing: 2
-                    rowSpacing: 4
+                    columnSpacing: 4
+                    rowSpacing: 6
 
                     Repeater {
                         model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]

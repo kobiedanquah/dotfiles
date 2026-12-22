@@ -143,7 +143,7 @@ Rectangle {
         grabFocus: true
         color: "transparent"
         implicitWidth: Theme.popupWidthCompact + 24
-        implicitHeight: Math.min(Math.round(400 * Theme.uiScale), menuBody.implicitHeight + 16) + 28
+        implicitHeight: Math.min(Math.round(420 * Theme.uiScale), menuBody.implicitHeight + 24) + 28
 
         onVisibleChanged: {
             if (visible) {
@@ -157,7 +157,7 @@ Rectangle {
             item: root.activeAnchorItem ?? root
             edges: Edges.Bottom | Edges.Right
             gravity: Edges.Bottom | Edges.Left
-            margins.top: 2
+            margins.top: 8
             margins.right: -12
         }
 
@@ -213,8 +213,8 @@ Rectangle {
             ColumnLayout {
                 id: menuBody
                 anchors.fill: parent
-                anchors.margins: 8
-                spacing: 4
+                anchors.margins: 12
+                spacing: 6
 
                 // Header (app name or submenu back button)
                 Rectangle {
@@ -276,7 +276,7 @@ Rectangle {
                     ColumnLayout {
                         id: entriesCol
                         width: parent.width
-                        spacing: 2
+                        spacing: 4
 
                         Repeater {
                             model: menuOpener.children
@@ -286,7 +286,7 @@ Rectangle {
                                 required property QsMenuEntry modelData
 
                                 Layout.fillWidth: true
-                                implicitHeight: modelData.isSeparator ? 9 : (Theme.pillHeight + 4)
+                                implicitHeight: modelData.isSeparator ? 11 : (Theme.pillHeight + 6)
 
                                 // Separator
                                 Rectangle {

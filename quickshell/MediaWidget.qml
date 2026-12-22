@@ -317,7 +317,7 @@ Rectangle {
         grabFocus: true
         color: "transparent"
         implicitWidth: Theme.popupWidth + 24
-        implicitHeight: popupBody.implicitHeight + 24 + 28
+        implicitHeight: popupBody.implicitHeight + 32 + 28
 
         onVisibleChanged: {
             if (visible) {
@@ -332,7 +332,7 @@ Rectangle {
             item: root
             edges: Edges.Bottom
             gravity: Edges.Bottom
-            margins.top: 2
+            margins.top: 8
         }
 
         RectangularShadow {
@@ -387,8 +387,8 @@ Rectangle {
             ColumnLayout {
                 id: popupBody
                 anchors.fill: parent
-                anchors.margins: 12
-                spacing: 10
+                anchors.margins: 16
+                spacing: 14
 
                 // Player switcher row (when 2+ active players are running)
                 RowLayout {
@@ -575,7 +575,7 @@ Rectangle {
                 // Transport controls row
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 8
+                    spacing: 10
 
                     Item { Layout.fillWidth: true }
 

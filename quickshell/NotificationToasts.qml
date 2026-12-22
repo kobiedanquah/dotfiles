@@ -27,7 +27,7 @@ PanelWindow {
     }
 
     margins {
-        top: Theme.barHeight + Theme.barMargin * 2 - 4
+        top: Theme.barHeight + Theme.barMargin * 2 + 2
         right: Math.max(0, Theme.barMargin - 8)
         left: 0
         bottom: 0

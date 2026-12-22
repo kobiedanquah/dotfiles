@@ -76,7 +76,7 @@ Rectangle {
         objects: root.trackedObjects
     }
 
-    implicitHeight: panelCol.implicitHeight + 20
+    implicitHeight: panelCol.implicitHeight + 28
     radius: Theme.radius
     color: Theme.bg
     border.width: 1
@@ -85,8 +85,8 @@ Rectangle {
     ColumnLayout {
         id: panelCol
         anchors.fill: parent
-        anchors.margins: 10
-        spacing: 8
+        anchors.margins: 14
+        spacing: 10
 
         // Tabs: Output | Input | Apps
         RowLayout {
@@ -144,7 +144,7 @@ Rectangle {
             ColumnLayout {
                 id: outputList
                 width: parent.width
-                spacing: 5
+                spacing: 7
 
                 Text {
                     visible: root.audioSinks.length === 0
@@ -295,7 +295,7 @@ Rectangle {
                 ColumnLayout {
                     id: inputList
                     width: parent.width
-                    spacing: 5
+                    spacing: 7
 
                     Text {
                         visible: root.audioSources.length === 0
@@ -371,7 +371,7 @@ Rectangle {
             ColumnLayout {
                 id: streamList
                 width: parent.width
-                spacing: 6
+                spacing: 8
 
                 Text {
                     visible: root.appStreams.length === 0

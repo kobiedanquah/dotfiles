@@ -33,7 +33,7 @@ Rectangle {
         }
     }
 
-    implicitHeight: panelCol.implicitHeight + 20
+    implicitHeight: panelCol.implicitHeight + 28
     radius: Theme.radius
     color: Theme.bg
     border.width: 1
@@ -42,8 +42,8 @@ Rectangle {
     ColumnLayout {
         id: panelCol
         anchors.fill: parent
-        anchors.margins: 10
-        spacing: 8
+        anchors.margins: 14
+        spacing: 10
 
         // Sub-panel header
         RowLayout {
@@ -127,7 +127,7 @@ Rectangle {
             ColumnLayout {
                 id: devList
                 width: parent.width
-                spacing: 5
+                spacing: 7
 
                 Repeater {
                     model: root.allDevices
@@ -140,7 +140,7 @@ Rectangle {
                             || modelData.state === BluetoothDeviceState.Disconnecting
 
                         Layout.fillWidth: true
-                        implicitHeight: Math.max(42, Math.round(Theme.lineHeight * 2.3 + 8))
+                        implicitHeight: Math.max(46, Math.round(Theme.lineHeight * 2.4 + 12))
                         radius: Theme.pillRadius
                         color: modelData.connected
                             ? Theme.bgFocus

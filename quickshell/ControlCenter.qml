@@ -364,7 +364,7 @@ Rectangle {
         grabFocus: true
         color: "transparent"
         implicitWidth: Math.round(376 * Theme.uiScale) + 24
-        implicitHeight: Math.min(Math.round(640 * Theme.uiScale), popupBody.implicitHeight + 28) + 28
+        implicitHeight: Math.min(Math.round(660 * Theme.uiScale), popupBody.implicitHeight + 36) + 28
 
         onVisibleChanged: {
             if (visible) {
@@ -378,7 +378,7 @@ Rectangle {
             item: root
             edges: Edges.Bottom | Edges.Right
             gravity: Edges.Bottom | Edges.Left
-            margins.top: 2
+            margins.top: 8
             margins.right: -12
         }
 
@@ -445,13 +445,13 @@ Rectangle {
             ColumnLayout {
                 id: popupBody
                 anchors.fill: parent
-                anchors.margins: 14
-                spacing: 10
+                anchors.margins: 18
+                spacing: 14
 
                 // 1. Header Row: Battery pill + Lock + Power accordion toggle
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 8
+                    spacing: 10
 
                     // Battery summary pill (click toggles telemetry details)
                     Rectangle {
@@ -578,7 +578,7 @@ Rectangle {
                 Rectangle {
                     visible: root.activeSection === "battery" && root.hasBattery
                     Layout.fillWidth: true
-                    implicitHeight: batDetailCol.implicitHeight + 16
+                    implicitHeight: batDetailCol.implicitHeight + 24
                     radius: Theme.radius
                     color: Theme.bg
                     border.width: 1
@@ -587,8 +587,8 @@ Rectangle {
                     ColumnLayout {
                         id: batDetailCol
                         anchors.fill: parent
-                        anchors.margins: 8
-                        spacing: 6
+                        anchors.margins: 12
+                        spacing: 8
 
                         RowLayout {
                             Layout.fillWidth: true
@@ -649,13 +649,13 @@ Rectangle {
                 // 2. Always-visible Volume & Brightness Sliders
                 ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: 8
+                    spacing: 12
 
                     // Master Volume row
                     RowLayout {
                         visible: root.sink !== null
                         Layout.fillWidth: true
-                        spacing: 8
+                        spacing: 10
 
                         Rectangle {
                             implicitWidth: Theme.pillHeight + 2
@@ -745,7 +745,7 @@ Rectangle {
                     RowLayout {
                         visible: Brightness.available
                         Layout.fillWidth: true
-                        spacing: 8
+                        spacing: 10
 
                         Rectangle {
                             implicitWidth: Theme.pillHeight + 2
@@ -793,8 +793,8 @@ Rectangle {
                 GridLayout {
                     Layout.fillWidth: true
                     columns: 2
-                    columnSpacing: 8
-                    rowSpacing: 8
+                    columnSpacing: 10
+                    rowSpacing: 10
 
                     // --- Wi-Fi Split Tile ---
                     Rectangle {
@@ -1235,7 +1235,7 @@ Rectangle {
                 Rectangle {
                     visible: root.activeSection === "profile"
                     Layout.fillWidth: true
-                    implicitHeight: profCol.implicitHeight + 20
+                    implicitHeight: profCol.implicitHeight + 28
                     radius: Theme.radius
                     color: Theme.bg
                     border.width: 1
@@ -1244,8 +1244,8 @@ Rectangle {
                     ColumnLayout {
                         id: profCol
                         anchors.fill: parent
-                        anchors.margins: 10
-                        spacing: 8
+                        anchors.margins: 14
+                        spacing: 10
 
                         Text {
                             text: "Power Profile"

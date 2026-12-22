@@ -39,7 +39,7 @@ PopupWindow {
         item: tooltip.targetItem
         edges: Edges.Bottom
         gravity: Edges.Bottom
-        margins.top: 4
+        margins.top: 8
     }
 
     RectangularShadow {

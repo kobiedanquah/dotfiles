@@ -99,7 +99,7 @@ Rectangle {
         grabFocus: true
         color: "transparent"
         implicitWidth: Theme.popupWidthWide + 24
-        implicitHeight: Math.min(Math.round(480 * Theme.uiScale), popupBody.implicitHeight + 24) + 28
+        implicitHeight: Math.min(Math.round(500 * Theme.uiScale), popupBody.implicitHeight + 32) + 28
 
         onVisibleChanged: {
             if (visible) {
@@ -113,7 +113,7 @@ Rectangle {
             item: root
             edges: Edges.Bottom | Edges.Right
             gravity: Edges.Bottom | Edges.Left
-            margins.top: 2
+            margins.top: 8
             margins.right: -12
         }
 
@@ -169,8 +169,8 @@ Rectangle {
             ColumnLayout {
                 id: popupBody
                 anchors.fill: parent
-                anchors.margins: 12
-                spacing: 10
+                anchors.margins: 16
+                spacing: 14
 
                 // Header
                 RowLayout {
@@ -278,7 +278,7 @@ Rectangle {
                     ColumnLayout {
                         id: historyCol
                         width: parent.width
-                        spacing: 8
+                        spacing: 10
 
                         Repeater {
                             model: Notifications.history

@@ -89,7 +89,7 @@ Rectangle {
         grabFocus: true
         color: "transparent"
         implicitWidth: Theme.popupWidthWide + 24
-        implicitHeight: Math.min(Math.round(460 * Theme.uiScale), popupBody.implicitHeight + 24) + 28
+        implicitHeight: Math.min(Math.round(480 * Theme.uiScale), popupBody.implicitHeight + 32) + 28
 
         onVisibleChanged: {
             if (visible) {
@@ -103,7 +103,7 @@ Rectangle {
             item: root
             edges: Edges.Bottom | Edges.Right
             gravity: Edges.Bottom | Edges.Left
-            margins.top: 2
+            margins.top: 8
             margins.right: -12
         }
 
@@ -159,8 +159,8 @@ Rectangle {
             ColumnLayout {
                 id: popupBody
                 anchors.fill: parent
-                anchors.margins: 12
-                spacing: 10
+                anchors.margins: 16
+                spacing: 14
 
                 // Wallpaper picker header
                 RowLayout {
@@ -275,8 +275,8 @@ Rectangle {
                         id: thumbGrid
                         width: parent.width
                         columns: 2
-                        columnSpacing: 8
-                        rowSpacing: 8
+                        columnSpacing: 10
+                        rowSpacing: 10
 
                         Repeater {
                             model: Theme.wallpaperList

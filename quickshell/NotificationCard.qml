@@ -18,7 +18,7 @@ Rectangle {
     readonly property bool isLow: notif !== null && notif.urgency === NotificationUrgency.Low
     readonly property color urgencyColor: isCritical ? Theme.red : (isLow ? Theme.fgDim : Theme.blue)
 
-    implicitHeight: contentCol.implicitHeight + 18
+    implicitHeight: contentCol.implicitHeight + 24
     radius: Theme.radius
     color: isToast ? Theme.bgDark : Theme.bgSurface
     border.width: 1
@@ -114,11 +114,11 @@ Rectangle {
     ColumnLayout {
         id: contentCol
         anchors.fill: parent
-        anchors.topMargin: 9
-        anchors.bottomMargin: 9
-        anchors.leftMargin: 15
-        anchors.rightMargin: 10
-        spacing: 5
+        anchors.topMargin: 12
+        anchors.bottomMargin: 12
+        anchors.leftMargin: 17
+        anchors.rightMargin: 12
+        spacing: 7
 
         // Top row: icon, app name, timestamp, close button
         RowLayout {

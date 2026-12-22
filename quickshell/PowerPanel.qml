@@ -44,7 +44,7 @@ Rectangle {
         }
     }
 
-    implicitHeight: panelCol.implicitHeight + 20
+    implicitHeight: panelCol.implicitHeight + 28
     radius: Theme.radius
     color: Theme.bg
     border.width: 1
@@ -53,8 +53,8 @@ Rectangle {
     ColumnLayout {
         id: panelCol
         anchors.fill: parent
-        anchors.margins: 10
-        spacing: 6
+        anchors.margins: 14
+        spacing: 10
 
         // Confirmation prompt for destructive actions
         ColumnLayout {
@@ -130,8 +130,8 @@ Rectangle {
             visible: root.pendingAction.length === 0
             Layout.fillWidth: true
             columns: 2
-            columnSpacing: 6
-            rowSpacing: 6
+            columnSpacing: 8
+            rowSpacing: 8
 
             Repeater {
                 model: [
