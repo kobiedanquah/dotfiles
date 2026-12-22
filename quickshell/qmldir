@@ -11,15 +11,10 @@ WindowTitle 1.0 WindowTitle.qml
 ClockWidget 1.0 ClockWidget.qml
 MediaWidget 1.0 MediaWidget.qml
 SystemTrayWidget 1.0 SystemTrayWidget.qml
-NetworkWidget 1.0 NetworkWidget.qml
-BluetoothWidget 1.0 BluetoothWidget.qml
-AudioWidget 1.0 AudioWidget.qml
-BatteryWidget 1.0 BatteryWidget.qml
 NotificationWidget 1.0 NotificationWidget.qml
 NotificationCard 1.0 NotificationCard.qml
 NotificationToasts 1.0 NotificationToasts.qml
 AppearanceWidget 1.0 AppearanceWidget.qml
-PowerWidget 1.0 PowerWidget.qml
 ControlCenter 1.0 ControlCenter.qml
 WifiPanel 1.0 WifiPanel.qml
 BluetoothPanel 1.0 BluetoothPanel.qml
