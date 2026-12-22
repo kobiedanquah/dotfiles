@@ -18,11 +18,45 @@ Rectangle {
     readonly property bool isLow: notif !== null && notif.urgency === NotificationUrgency.Low
     readonly property color urgencyColor: isCritical ? Theme.red : (isLow ? Theme.fgDim : Theme.blue)
 
+    readonly property NotificationAction defaultAction: {
+        if (!notif || !notif.actions) return null;
+        for (let i = 0; i < notif.actions.length; i++) {
+            if (notif.actions[i] && notif.actions[i].identifier === "default") {
+                return notif.actions[i];
+            }
+        }
+        return null;
+    }
+
+    readonly property var visibleActions: {
+        if (!notif || !notif.actions) return [];
+        const out = [];
+        for (let i = 0; i < notif.actions.length; i++) {
+            const a = notif.actions[i];
+            if (a && a.identifier !== "default" && a.text && a.text.length > 0) {
+                out.push(a);
+            }
+        }
+        return out;
+    }
+
+    readonly property bool canActivate: defaultAction !== null
+        || (notif !== null && Niri.findWindowForApp(notif.desktopEntry, notif.appName) !== null)
+
     implicitHeight: contentCol.implicitHeight + 24
     radius: Theme.radius
-    color: isToast ? Theme.bgDark : Theme.bgSurface
+    color: {
+        if (cardArea.containsMouse && (isToast || canActivate)) {
+            return isToast ? Theme.bg : Theme.bgSelected;
+        }
+        return isToast ? Theme.bgDark : Theme.bgSurface;
+    }
     border.width: 1
     border.color: isCritical ? Theme.red : Theme.border
+
+    Behavior on color {
+        ColorAnimation { duration: 100 }
+    }
 
     property bool appeared: !isToast
     opacity: appeared ? 1.0 : 0.0
@@ -100,11 +134,30 @@ Rectangle {
         id: cardArea
         anchors.fill: parent
         hoverEnabled: true
+        cursorShape: (root.isToast || root.canActivate) ? Qt.PointingHandCursor : Qt.ArrowCursor
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onClicked: mouse => {
             if (!root.entry) return;
             if (mouse.button === Qt.RightButton) {
                 Notifications.dismissNotification(root.entry.id);
+                return;
+            }
+            let activated = false;
+            if (root.defaultAction) {
+                root.defaultAction.invoke();
+                activated = true;
+            }
+            if (root.notif && Niri.focusWindowByApp(root.notif.desktopEntry, root.notif.appName)) {
+                activated = true;
+            }
+
+            if (activated) {
+                if (!root.isToast) Theme.shellPopupsClose();
+                if (root.notif && !root.notif.resident) {
+                    Notifications.dismissNotification(root.entry.id);
+                } else if (root.isToast) {
+                    Notifications.dismissPopup(root.entry.id);
+                }
             } else if (root.isToast) {
                 Notifications.dismissPopup(root.entry.id);
             }
@@ -208,15 +261,15 @@ Rectangle {
             color: Theme.fgMuted
         }
 
-        // Action buttons
+        // Action buttons (excluding the implicit "default" card-click action)
         RowLayout {
-            visible: root.notif !== null && root.notif.actions && root.notif.actions.length > 0
+            visible: root.visibleActions.length > 0
             Layout.fillWidth: true
             Layout.topMargin: 2
             spacing: 6
 
             Repeater {
-                model: root.notif ? root.notif.actions : []
+                model: root.visibleActions
 
                 delegate: Rectangle {
                     id: actionBtn

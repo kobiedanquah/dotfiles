@@ -66,6 +66,63 @@ Singleton {
         Quickshell.execDetached(["niri", "msg", "action", "toggle-overview"]);
     }
 
+    function normalizeAppKey(name) {
+        if (!name) return "";
+        return String(name).toLowerCase().replace(/\.desktop$/, "").replace(/[\s._-]+/g, "");
+    }
+
+    function findWindowForApp(desktopEntry, appName) {
+        void root.revision;
+        const candidates = [];
+        const addCandidate = raw => {
+            if (!raw) return;
+            const clean = String(raw).trim().toLowerCase().replace(/\.desktop$/, "");
+            if (clean.length === 0) return;
+            candidates.push(clean);
+            const parts = clean.split(".");
+            if (parts.length > 1) candidates.push(parts[parts.length - 1]);
+            const norm = normalizeAppKey(clean);
+            if (norm.length > 0 && candidates.indexOf(norm) === -1) candidates.push(norm);
+        };
+        addCandidate(desktopEntry);
+        addCandidate(appName);
+        if (candidates.length === 0) return null;
+
+        let best = null;
+        let bestScore = 0;
+        for (const key in root.windows) {
+            const w = root.windows[key];
+            if (!w || !w.app_id) continue;
+            const appId = String(w.app_id).toLowerCase();
+            const lastSeg = appId.split(".").pop();
+            const normId = normalizeAppKey(appId);
+            const normLast = normalizeAppKey(lastSeg);
+
+            let score = 0;
+            for (const c of candidates) {
+                if (appId === c) {
+                    score = Math.max(score, 4);
+                } else if (lastSeg === c || normId === c || normLast === c) {
+                    score = Math.max(score, 3);
+                } else if (c.length >= 3 && (appId.indexOf(c) !== -1 || normId.indexOf(c) !== -1)) {
+                    score = Math.max(score, 2);
+                }
+            }
+            if (score > bestScore) {
+                bestScore = score;
+                best = w;
+            }
+        }
+        return best;
+    }
+
+    function focusWindowByApp(desktopEntry, appName) {
+        const win = findWindowForApp(desktopEntry, appName);
+        if (!win) return false;
+        Quickshell.execDetached(["niri", "msg", "action", "focus-window", "--id", String(win.id)]);
+        return true;
+    }
+
     function handleEvent(line) {
         if (!line || line.trim().length === 0) return;
 
