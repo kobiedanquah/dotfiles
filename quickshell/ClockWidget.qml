@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: Theme.pillHeight
     implicitWidth: row.implicitWidth + Theme.pillPaddingH
     radius: Theme.pillRadius
-    color: mouseArea.containsMouse ? Theme.bgSelected : Theme.bgSurface
+    color: mouseArea.containsMouse ? Theme.bgSelected : "transparent"
 
     Behavior on color {
         ColorAnimation { duration: 120 }

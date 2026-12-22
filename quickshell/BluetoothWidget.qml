@@ -10,6 +10,7 @@ Rectangle {
 
     property bool popupOpen: false
     signal toggleRequested()
+    signal closeRequested()
 
     readonly property BluetoothAdapter adapter: Bluetooth.defaultAdapter
     readonly property bool btEnabled: adapter !== null && adapter.enabled
@@ -67,7 +68,7 @@ Rectangle {
     implicitHeight: Theme.pillHeight
     implicitWidth: pillRow.implicitWidth + Theme.pillPaddingH
     radius: Theme.pillRadius
-    color: (popupOpen || pillArea.containsMouse) ? Theme.bgSelected : Theme.bgSurface
+    color: (popupOpen || pillArea.containsMouse) ? Theme.bgSelected : "transparent"
     border.width: popupOpen ? 1 : 0
     border.color: Theme.blue
 
@@ -80,49 +81,31 @@ Rectangle {
         anchors.centerIn: parent
         spacing: 5
 
-        // Crisp drawn Bluetooth glyph (no icon font dependency)
-        Canvas {
-            id: btIcon
-            implicitWidth: Math.round(11 * Theme.uiScale)
-            implicitHeight: Math.round(14 * Theme.uiScale)
-            Layout.alignment: Qt.AlignVCenter
-
-            property color strokeColor: !root.btEnabled
+        // Nerd Font Material Design Bluetooth glyphs
+        Text {
+            text: !root.btEnabled
+                ? String.fromCodePoint(0xF00B2) // nf-md-bluetooth_off
+                : (root.connectedCount > 0
+                    ? String.fromCodePoint(0xF00B1) // nf-md-bluetooth_connect
+                    : String.fromCodePoint(0xF00AF)) // nf-md-bluetooth
+            font.family: Theme.monoFont
+            font.pointSize: Theme.iconPointSize
+            color: !root.btEnabled
                 ? Theme.fgDim
                 : (root.connectedCount > 0 ? Theme.blue : Theme.fgMuted)
 
-            onStrokeColorChanged: requestPaint()
-            onWidthChanged: requestPaint()
-            onHeightChanged: requestPaint()
-
-            onPaint: {
-                const ctx = getContext("2d");
-                ctx.reset();
-                const sx = width / 11.0;
-                const sy = height / 14.0;
-                ctx.strokeStyle = strokeColor;
-                ctx.lineWidth = Math.max(1.2, 1.4 * Theme.uiScale);
-                ctx.lineCap = "round";
-                ctx.lineJoin = "round";
-
-                ctx.beginPath();
-                ctx.moveTo(2.2 * sx, 4.2 * sy);
-                ctx.lineTo(8.8 * sx, 9.8 * sy);
-                ctx.lineTo(5.5 * sx, 12.6 * sy);
-                ctx.lineTo(5.5 * sx, 1.4 * sy);
-                ctx.lineTo(8.8 * sx, 4.2 * sy);
-                ctx.lineTo(2.2 * sx, 9.8 * sy);
-                ctx.stroke();
+            Behavior on color {
+                ColorAnimation { duration: 120 }
             }
         }
 
         Text {
-            visible: !root.btEnabled || root.connectedCount > 0
-            text: !root.btEnabled ? "Off" : String(root.connectedCount)
+            visible: root.btEnabled && root.connectedCount > 0
+            text: String(root.connectedCount)
             font.family: Theme.monoFont
             font.pointSize: Theme.fontSizeSmall
-            font.weight: root.connectedCount > 0 ? Font.DemiBold : Font.Normal
-            color: !root.btEnabled ? Theme.fgDim : Theme.blue
+            font.weight: Font.DemiBold
+            color: Theme.blue
         }
     }
 
@@ -145,9 +128,18 @@ Rectangle {
     PopupWindow {
         id: popup
         visible: root.popupOpen
+        grabFocus: true
         color: "transparent"
         implicitWidth: Theme.popupWidth
         implicitHeight: Math.min(Math.round(420 * Theme.uiScale), popupBody.implicitHeight + 24)
+
+        onVisibleChanged: {
+            if (visible) {
+                popupFrame.forceActiveFocus();
+            } else if (root.popupOpen) {
+                root.closeRequested();
+            }
+        }
 
         anchor {
             item: root
@@ -157,11 +149,15 @@ Rectangle {
         }
 
         Rectangle {
+            id: popupFrame
             anchors.fill: parent
+            focus: true
             radius: Theme.radius
             color: Theme.bgDark
             border.width: 1
             border.color: Theme.border
+
+            Keys.onEscapePressed: root.closeRequested()
 
             ColumnLayout {
                 id: popupBody

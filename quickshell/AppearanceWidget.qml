@@ -9,6 +9,7 @@ Rectangle {
 
     property bool popupOpen: false
     signal toggleRequested()
+    signal closeRequested()
 
     onPopupOpenChanged: {
         if (popupOpen) Theme.refreshWallpapers();
@@ -33,7 +34,7 @@ Rectangle {
     implicitHeight: Theme.pillHeight
     implicitWidth: pillRow.implicitWidth + Math.round(12 * Theme.uiScale)
     radius: Theme.pillRadius
-    color: (popupOpen || pillArea.containsMouse) ? Theme.bgSelected : Theme.bgSurface
+    color: (popupOpen || pillArea.containsMouse) ? Theme.bgSelected : "transparent"
     border.width: popupOpen ? 1 : 0
     border.color: Theme.blue
 
@@ -46,48 +47,15 @@ Rectangle {
         anchors.centerIn: parent
         spacing: 4
 
-        // Crisp drawn framed-landscape wallpaper icon
-        Canvas {
-            id: wallIcon
-            implicitWidth: Math.round(15 * Theme.uiScale)
-            implicitHeight: Math.round(12 * Theme.uiScale)
-            Layout.alignment: Qt.AlignVCenter
+        // Nerd Font Material Design Image glyph
+        Text {
+            text: String.fromCodePoint(0xF02E9) // nf-md-image
+            font.family: Theme.monoFont
+            font.pointSize: Theme.iconPointSize
+            color: root.popupOpen ? Theme.blue : Theme.fgMuted
 
-            property color strokeColor: root.popupOpen ? Theme.blue : Theme.fgMuted
-
-            onStrokeColorChanged: requestPaint()
-            onWidthChanged: requestPaint()
-            onHeightChanged: requestPaint()
-
-            onPaint: {
-                const ctx = getContext("2d");
-                ctx.reset();
-                const sx = width / 15.0;
-                const sy = height / 12.0;
-                ctx.strokeStyle = strokeColor;
-                ctx.fillStyle = strokeColor;
-                ctx.lineWidth = Math.max(1.1, 1.2 * Theme.uiScale);
-                ctx.lineCap = "round";
-                ctx.lineJoin = "round";
-
-                // Outer frame
-                ctx.beginPath();
-                ctx.roundedRect(1 * sx, 1 * sy, 13 * sx, 10 * sy, 2 * sx, 2 * sy);
-                ctx.stroke();
-
-                // Mountain ridge
-                ctx.beginPath();
-                ctx.moveTo(2.2 * sx, 9.6 * sy);
-                ctx.lineTo(5.8 * sx, 5.4 * sy);
-                ctx.lineTo(8.4 * sx, 8.2 * sy);
-                ctx.lineTo(10.6 * sx, 6.2 * sy);
-                ctx.lineTo(12.8 * sx, 9.6 * sy);
-                ctx.stroke();
-
-                // Sun dot
-                ctx.beginPath();
-                ctx.arc(10.8 * sx, 3.6 * sy, 1.0 * sx, 0, Math.PI * 2);
-                ctx.fill();
+            Behavior on color {
+                ColorAnimation { duration: 120 }
             }
         }
     }
@@ -111,9 +79,18 @@ Rectangle {
     PopupWindow {
         id: popup
         visible: root.popupOpen
+        grabFocus: true
         color: "transparent"
         implicitWidth: Theme.popupWidthWide
         implicitHeight: Math.min(Math.round(460 * Theme.uiScale), popupBody.implicitHeight + 24)
+
+        onVisibleChanged: {
+            if (visible) {
+                popupFrame.forceActiveFocus();
+            } else if (root.popupOpen) {
+                root.closeRequested();
+            }
+        }
 
         anchor {
             item: root
@@ -123,11 +100,15 @@ Rectangle {
         }
 
         Rectangle {
+            id: popupFrame
             anchors.fill: parent
+            focus: true
             radius: Theme.radius
             color: Theme.bgDark
             border.width: 1
             border.color: Theme.border
+
+            Keys.onEscapePressed: root.closeRequested()
 
             ColumnLayout {
                 id: popupBody

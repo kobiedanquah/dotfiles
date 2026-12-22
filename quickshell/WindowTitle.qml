@@ -1,5 +1,5 @@
+import Quickshell
 import QtQuick
-import QtQuick.Layouts
 
 Item {
     id: root
@@ -8,77 +8,54 @@ Item {
     readonly property var activeWindow: Niri.activeWindowForOutput(screenName)
     readonly property bool outputFocused: Niri.isOutputFocused(screenName)
 
-    readonly property bool hasContent: Niri.overviewOpen || (activeWindow !== null && (!!activeWindow.app_id || !!activeWindow.title))
-
-    implicitWidth: content.implicitWidth
-    implicitHeight: content.implicitHeight
-    clip: true
-
-    function formatAppId(appId) {
+    function resolveAppName(appId) {
         if (!appId) return "";
+        const entry = DesktopEntries.heuristicLookup(appId);
+        if (entry && entry.name && entry.name.length > 0) {
+            return entry.name;
+        }
         const parts = appId.split(".");
         const name = parts[parts.length - 1];
         return name.charAt(0).toUpperCase() + name.slice(1);
     }
 
-    RowLayout {
-        id: content
+    readonly property string appName: (!Niri.overviewOpen && activeWindow && activeWindow.app_id)
+        ? resolveAppName(activeWindow.app_id)
+        : ""
+    readonly property bool hasContent: appName.length > 0
+
+    implicitWidth: pill.implicitWidth
+    implicitHeight: pill.implicitHeight
+    clip: true
+
+    Rectangle {
+        id: pill
+        visible: root.hasContent
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
-        width: Math.min(implicitWidth, root.width)
-        spacing: 8
+        implicitHeight: Theme.pillHeight - 2
+        implicitWidth: Math.min(root.width, appLabel.implicitWidth + Theme.pillPaddingH)
+        radius: Theme.pillRadius
+        color: root.outputFocused ? Theme.bgFocus : Theme.bgSurface
 
-        // Overview badge when Niri overview is open
-        Rectangle {
-            visible: Niri.overviewOpen
-            implicitHeight: Theme.pillHeight - 2
-            implicitWidth: overviewLabel.implicitWidth + Theme.pillPaddingH
-            radius: Theme.pillRadius
-            color: Qt.rgba(Theme.magenta.r, Theme.magenta.g, Theme.magenta.b, 0.2)
-            border.width: 1
-            border.color: Theme.magenta
-
-            Text {
-                id: overviewLabel
-                anchors.centerIn: parent
-                text: "Overview"
-                font.family: Theme.fontFamily
-                font.pointSize: Theme.fontSizeSmall
-                font.weight: Font.DemiBold
-                color: Theme.magenta
-            }
+        Behavior on color {
+            ColorAnimation { duration: 120 }
         }
 
-        // App badge
-        Rectangle {
-            visible: !Niri.overviewOpen && root.activeWindow !== null && !!root.activeWindow.app_id
-            implicitHeight: Theme.pillHeight - 2
-            implicitWidth: appLabel.implicitWidth + Theme.pillPaddingH
-            radius: Theme.pillRadius
-            color: root.outputFocused ? Theme.bgFocus : Theme.bgSurface
-
-            Text {
-                id: appLabel
-                anchors.centerIn: parent
-                text: root.activeWindow ? root.formatAppId(root.activeWindow.app_id) : ""
-                font.family: Theme.fontFamily
-                font.pointSize: Theme.fontSizeSmall
-                font.weight: Font.Medium
-                color: root.outputFocused ? Theme.cyan : Theme.fgMuted
-            }
-        }
-
-        // Window title
         Text {
-            visible: !Niri.overviewOpen && root.activeWindow !== null && !!root.activeWindow.title
-            Layout.fillWidth: true
-            Layout.maximumWidth: Math.max(80, root.width - 120)
-            text: root.activeWindow ? (root.activeWindow.title ?? "") : ""
+            id: appLabel
+            anchors.centerIn: parent
+            width: Math.min(implicitWidth, Math.max(0, pill.width - Theme.pillPaddingH))
+            text: root.appName
             elide: Text.ElideRight
             font.family: Theme.fontFamily
-            font.pointSize: Theme.fontSize
-            font.weight: root.outputFocused ? Font.Medium : Font.Normal
-            color: root.outputFocused ? Theme.fg : Theme.fgMuted
+            font.pointSize: Theme.fontSizeSmall
+            font.weight: Font.Medium
+            color: root.outputFocused ? Theme.cyan : Theme.fgMuted
+
+            Behavior on color {
+                ColorAnimation { duration: 120 }
+            }
         }
     }
 }

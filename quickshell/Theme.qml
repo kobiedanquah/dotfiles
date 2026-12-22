@@ -62,9 +62,8 @@ Singleton {
         id: defaultFontMetrics
     }
 
-    property string systemFontFamily: defaultFontMetrics.font.family || "Adwaita Sans"
-    property real systemFontPointSize: defaultFontMetrics.font.pointSize > 0 ? defaultFontMetrics.font.pointSize : 11.0
     property string systemMonoFamily: "Adwaita Mono"
+    property real systemMonoPointSize: defaultFontMetrics.font.pointSize > 0 ? defaultFontMetrics.font.pointSize : 11.0
     property real textScalingFactor: 1.0
 
     function parsePangoFont(raw) {
@@ -85,16 +84,11 @@ Singleton {
         if (idx < 0) return;
         const key = line.slice(0, idx).trim();
         const val = line.slice(idx + 1).trim();
-        if (key === "font-name") {
+        if (key === "monospace-font-name") {
             const parsed = parsePangoFont(val);
             if (parsed) {
-                if (parsed.family.length > 0) root.systemFontFamily = parsed.family;
-                if (parsed.size > 0) root.systemFontPointSize = parsed.size;
-            }
-        } else if (key === "monospace-font-name") {
-            const parsed = parsePangoFont(val);
-            if (parsed && parsed.family.length > 0) {
-                root.systemMonoFamily = parsed.family;
+                if (parsed.family.length > 0) root.systemMonoFamily = parsed.family;
+                if (parsed.size > 0) root.systemMonoPointSize = parsed.size;
             }
         } else if (key === "text-scaling-factor") {
             const factor = parseFloat(val);
@@ -110,13 +104,14 @@ Singleton {
         font.pointSize: root.fontSize
     }
 
-    // --- Typography (in points, respecting system font + text-scaling-factor + monitor scale) ---
-    readonly property string fontFamily: systemFontFamily
+    // --- Typography (monospace only, synced with system monospace-font-name + text-scaling-factor) ---
+    readonly property string fontFamily: systemMonoFamily
     readonly property string monoFont: systemMonoFamily
-    readonly property real fontSize: Math.max(7.0, systemFontPointSize * textScalingFactor)
+    readonly property real fontSize: Math.max(7.0, systemMonoPointSize * textScalingFactor)
     readonly property real fontSizeSmall: Math.max(6.5, fontSize * 0.92)
     readonly property real fontSizeCaption: Math.max(6.0, fontSize * 0.84)
     readonly property real fontSizeLarge: fontSize * 1.35
+    readonly property real iconPointSize: fontSize * 1.15
 
     // --- Layout (proportionally scaled to system font metrics; Niri gaps/radius stay 8 logical px) ---
     readonly property real uiScale: clamp(fontSize / 10.0, 0.75, 2.2)
@@ -233,7 +228,6 @@ Singleton {
         running: true
         command: [
             "sh", "-c",
-            "printf 'font-name: %s\\n' \"$(gsettings get org.gnome.desktop.interface font-name 2>/dev/null)\"; " +
             "printf 'monospace-font-name: %s\\n' \"$(gsettings get org.gnome.desktop.interface monospace-font-name 2>/dev/null)\"; " +
             "printf 'text-scaling-factor: %s\\n' \"$(gsettings get org.gnome.desktop.interface text-scaling-factor 2>/dev/null)\"; " +
             "exec gsettings monitor org.gnome.desktop.interface 2>/dev/null"

@@ -9,6 +9,7 @@ Rectangle {
 
     property bool popupOpen: false
     signal toggleRequested()
+    signal closeRequested()
 
     onPopupOpenChanged: {
         if (popupOpen) Notifications.markAllRead();
@@ -17,7 +18,7 @@ Rectangle {
     implicitHeight: Theme.pillHeight
     implicitWidth: pillRow.implicitWidth + Theme.pillPaddingH
     radius: Theme.pillRadius
-    color: (popupOpen || pillArea.containsMouse) ? Theme.bgSelected : Theme.bgSurface
+    color: (popupOpen || pillArea.containsMouse) ? Theme.bgSelected : "transparent"
     border.width: popupOpen ? 1 : 0
     border.color: Theme.blue
 
@@ -30,69 +31,31 @@ Rectangle {
         anchors.centerIn: parent
         spacing: 5
 
-        // Crisp drawn bell icon (with slash when DND is active)
-        Canvas {
-            id: bellIcon
-            implicitWidth: Math.round(13 * Theme.uiScale)
-            implicitHeight: Math.round(14 * Theme.uiScale)
-            Layout.alignment: Qt.AlignVCenter
-
-            property color strokeColor: Notifications.dnd
+        // Nerd Font Material Design Bell glyphs
+        Text {
+            text: Notifications.dnd
+                ? String.fromCodePoint(0xF009B) // nf-md-bell_off
+                : (Notifications.unreadCount > 0
+                    ? String.fromCodePoint(0xF009A) // nf-md-bell
+                    : String.fromCodePoint(0xF009C)) // nf-md-bell_outline
+            font.family: Theme.monoFont
+            font.pointSize: Theme.iconPointSize
+            color: Notifications.dnd
                 ? Theme.fgDim
                 : (Notifications.unreadCount > 0 ? Theme.blue : Theme.fgMuted)
-            property bool isDnd: Notifications.dnd
 
-            onStrokeColorChanged: requestPaint()
-            onIsDndChanged: requestPaint()
-            onWidthChanged: requestPaint()
-            onHeightChanged: requestPaint()
-
-            onPaint: {
-                const ctx = getContext("2d");
-                ctx.reset();
-                const sx = width / 13.0;
-                const sy = height / 14.0;
-                ctx.strokeStyle = strokeColor;
-                ctx.fillStyle = strokeColor;
-                ctx.lineWidth = Math.max(1.2, 1.3 * Theme.uiScale);
-                ctx.lineCap = "round";
-                ctx.lineJoin = "round";
-
-                // Bell dome
-                ctx.beginPath();
-                ctx.moveTo(2.2 * sx, 10.2 * sy);
-                ctx.lineTo(10.8 * sx, 10.2 * sy);
-                ctx.lineTo(9.8 * sx, 8.6 * sy);
-                ctx.lineTo(9.8 * sx, 5.4 * sy);
-                ctx.arc(6.5 * sx, 5.4 * sy, 3.3 * sx, 0, Math.PI, true);
-                ctx.lineTo(3.2 * sx, 8.6 * sy);
-                ctx.closePath();
-                ctx.stroke();
-
-                // Clapper
-                ctx.beginPath();
-                ctx.arc(6.5 * sx, 11.8 * sy, 1.0 * sx, 0, Math.PI * 2);
-                ctx.fill();
-
-                // DND slash
-                if (isDnd) {
-                    ctx.strokeStyle = Theme.red;
-                    ctx.lineWidth = Math.max(1.3, 1.5 * Theme.uiScale);
-                    ctx.beginPath();
-                    ctx.moveTo(1.8 * sx, 2.0 * sy);
-                    ctx.lineTo(11.2 * sx, 12.2 * sy);
-                    ctx.stroke();
-                }
+            Behavior on color {
+                ColorAnimation { duration: 120 }
             }
         }
 
         Text {
-            visible: Notifications.dnd || Notifications.unreadCount > 0
-            text: Notifications.dnd ? "DND" : String(Notifications.unreadCount)
+            visible: !Notifications.dnd && Notifications.unreadCount > 0
+            text: String(Notifications.unreadCount)
             font.family: Theme.monoFont
             font.pointSize: Theme.fontSizeSmall
-            font.weight: Notifications.unreadCount > 0 ? Font.DemiBold : Font.Normal
-            color: Notifications.dnd ? Theme.fgDim : Theme.blue
+            font.weight: Font.DemiBold
+            color: Theme.blue
         }
     }
 
@@ -115,9 +78,18 @@ Rectangle {
     PopupWindow {
         id: popup
         visible: root.popupOpen
+        grabFocus: true
         color: "transparent"
         implicitWidth: Theme.popupWidthWide
         implicitHeight: Math.min(Math.round(480 * Theme.uiScale), popupBody.implicitHeight + 24)
+
+        onVisibleChanged: {
+            if (visible) {
+                popupFrame.forceActiveFocus();
+            } else if (root.popupOpen) {
+                root.closeRequested();
+            }
+        }
 
         anchor {
             item: root
@@ -127,11 +99,15 @@ Rectangle {
         }
 
         Rectangle {
+            id: popupFrame
             anchors.fill: parent
+            focus: true
             radius: Theme.radius
             color: Theme.bgDark
             border.width: 1
             border.color: Theme.border
+
+            Keys.onEscapePressed: root.closeRequested()
 
             ColumnLayout {
                 id: popupBody

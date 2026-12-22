@@ -10,6 +10,7 @@ Rectangle {
 
     property bool popupOpen: false
     signal toggleRequested()
+    signal closeRequested()
 
     readonly property UPowerDevice device: UPower.displayDevice
     readonly property bool hasBattery: device !== null && device.ready && device.isLaptopBattery
@@ -64,9 +65,9 @@ Rectangle {
 
     visible: hasBattery
     implicitHeight: Theme.pillHeight
-    implicitWidth: row.implicitWidth + Theme.pillPaddingH
+    implicitWidth: row.implicitWidth + Math.round(12 * Theme.uiScale)
     radius: Theme.pillRadius
-    color: (popupOpen || mouseArea.containsMouse) ? Theme.bgSelected : Theme.bgSurface
+    color: (popupOpen || mouseArea.containsMouse) ? Theme.bgSelected : "transparent"
     border.width: popupOpen ? 1 : 0
     border.color: Theme.blue
 
@@ -77,58 +78,31 @@ Rectangle {
     RowLayout {
         id: row
         anchors.centerIn: parent
-        spacing: 6
+        spacing: 5
 
-        // Drawn battery icon
-        Item {
-            implicitWidth: Math.round(20 * Theme.uiScale)
-            implicitHeight: Math.round(11 * Theme.uiScale)
-            Layout.alignment: Qt.AlignVCenter
-
-            Rectangle {
-                id: shell
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-                width: Math.round(17 * Theme.uiScale)
-                height: parent.implicitHeight
-                radius: 2
-                color: "transparent"
-                border.width: 1
-                border.color: root.levelColor
-
-                Rectangle {
-                    anchors.left: parent.left
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    anchors.margins: 2
-                    width: Math.max(0, Math.round((parent.width - 4) * Math.min(100, Math.max(0, root.percent)) / 100))
-                    radius: 1
-                    color: root.levelColor
-
-                    Behavior on width {
-                        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
-                    }
-                }
-            }
-
-            // Battery terminal nub
-            Rectangle {
-                anchors.left: shell.right
-                anchors.leftMargin: 1
-                anchors.verticalCenter: parent.verticalCenter
-                width: 2
-                height: Math.round(5 * Theme.uiScale)
-                radius: 1
-                color: root.levelColor
-            }
-        }
-
+        // Nerd Font Material Design Battery glyphs
         Text {
-            text: (root.isCharging ? "+" : "") + `${root.percent}%`
+            text: {
+                if (root.isCharging) return String.fromCodePoint(0xF0084); // nf-md-battery_charging
+                if (root.percent >= 95) return String.fromCodePoint(0xF0079); // nf-md-battery
+                if (root.percent >= 85) return String.fromCodePoint(0xF0082); // nf-md-battery_90
+                if (root.percent >= 75) return String.fromCodePoint(0xF0081); // nf-md-battery_80
+                if (root.percent >= 65) return String.fromCodePoint(0xF0080); // nf-md-battery_70
+                if (root.percent >= 55) return String.fromCodePoint(0xF007F); // nf-md-battery_60
+                if (root.percent >= 45) return String.fromCodePoint(0xF007E); // nf-md-battery_50
+                if (root.percent >= 35) return String.fromCodePoint(0xF007D); // nf-md-battery_40
+                if (root.percent >= 25) return String.fromCodePoint(0xF007C); // nf-md-battery_30
+                if (root.percent >= 15) return String.fromCodePoint(0xF007B); // nf-md-battery_20
+                if (root.percent >= 8)  return String.fromCodePoint(0xF007A); // nf-md-battery_10
+                return String.fromCodePoint(0xF0083); // nf-md-battery_alert
+            }
             font.family: Theme.monoFont
-            font.pointSize: Theme.fontSizeSmall
-            font.weight: Font.Medium
-            color: root.isCritical ? Theme.red : (root.isLow ? Theme.yellow : Theme.fg)
+            font.pointSize: Theme.iconPointSize
+            color: root.levelColor
+
+            Behavior on color {
+                ColorAnimation { duration: 120 }
+            }
         }
 
         // Subtle power profile dot when not on Balanced
@@ -152,9 +126,18 @@ Rectangle {
     PopupWindow {
         id: popup
         visible: root.popupOpen
+        grabFocus: true
         color: "transparent"
         implicitWidth: Theme.popupWidthCompact
         implicitHeight: popupBody.implicitHeight + 24
+
+        onVisibleChanged: {
+            if (visible) {
+                popupFrame.forceActiveFocus();
+            } else if (root.popupOpen) {
+                root.closeRequested();
+            }
+        }
 
         anchor {
             item: root
@@ -164,11 +147,15 @@ Rectangle {
         }
 
         Rectangle {
+            id: popupFrame
             anchors.fill: parent
+            focus: true
             radius: Theme.radius
             color: Theme.bgDark
             border.width: 1
             border.color: Theme.border
+
+            Keys.onEscapePressed: root.closeRequested()
 
             ColumnLayout {
                 id: popupBody

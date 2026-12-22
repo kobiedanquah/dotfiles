@@ -63,9 +63,9 @@ Rectangle {
 
     visible: trayRepeater.count > 0
     implicitHeight: Theme.pillHeight
-    implicitWidth: row.implicitWidth + Math.round(10 * Theme.uiScale)
+    implicitWidth: row.implicitWidth + Math.round(6 * Theme.uiScale)
     radius: Theme.pillRadius
-    color: Theme.bgSurface
+    color: "transparent"
 
     RowLayout {
         id: row
@@ -139,9 +139,18 @@ Rectangle {
     PopupWindow {
         id: menuPopup
         visible: root.popupOpen && root.activeAnchorItem !== null && root.currentMenuHandle !== null
+        grabFocus: true
         color: "transparent"
         implicitWidth: Theme.popupWidthCompact
         implicitHeight: Math.min(Math.round(400 * Theme.uiScale), menuBody.implicitHeight + 16)
+
+        onVisibleChanged: {
+            if (visible) {
+                menuFrame.forceActiveFocus();
+            } else if (root.popupOpen) {
+                root.closeRequested();
+            }
+        }
 
         anchor {
             item: root.activeAnchorItem ?? root
@@ -151,11 +160,15 @@ Rectangle {
         }
 
         Rectangle {
+            id: menuFrame
             anchors.fill: parent
+            focus: true
             radius: Theme.radius
             color: Theme.bgDark
             border.width: 1
             border.color: Theme.border
+
+            Keys.onEscapePressed: root.closeRequested()
 
             ColumnLayout {
                 id: menuBody

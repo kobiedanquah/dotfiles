@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
 
@@ -6,9 +7,48 @@ PanelWindow {
     id: bar
 
     property string activePopup: ""
+    property string lastClosedPopup: ""
+    property double lastClosedAt: 0
+
+    WlrLayershell.keyboardFocus: activePopup !== "" ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     function togglePopup(name) {
-        activePopup = (activePopup === name) ? "" : name;
+        if (activePopup === name) {
+            closePopup(name);
+            return;
+        }
+        // Prevent reopen flicker if Wayland grab dismissed the same popup on this click
+        if (lastClosedPopup === name && (Date.now() - lastClosedAt) < 180) {
+            lastClosedPopup = "";
+            return;
+        }
+        activePopup = name;
+    }
+
+    function openPopup(name) {
+        if (lastClosedPopup === name && (Date.now() - lastClosedAt) < 180) {
+            lastClosedPopup = "";
+            return;
+        }
+        activePopup = name;
+    }
+
+    function closePopup(name) {
+        if (name && activePopup !== name) return;
+        if (activePopup !== "") {
+            lastClosedPopup = activePopup;
+            lastClosedAt = Date.now();
+            activePopup = "";
+        }
+    }
+
+    Connections {
+        target: Niri
+        function onOverviewOpenChanged() {
+            if (Niri.overviewOpen && bar.activePopup !== "") {
+                bar.closePopup("");
+            }
+        }
     }
 
     anchors {
@@ -32,15 +72,12 @@ PanelWindow {
         anchors.fill: parent
         radius: Theme.radius
         color: Theme.bgBar
-        border.width: 1
-        border.color: Theme.border
 
-        Behavior on color {
-            ColorAnimation { duration: 200 }
-        }
-
-        Behavior on border.color {
-            ColorAnimation { duration: 200 }
+        // Clicking empty bar space closes any open popup
+        MouseArea {
+            anchors.fill: parent
+            enabled: bar.activePopup !== ""
+            onClicked: bar.closePopup("")
         }
 
         // Left: Niri workspaces + active window title
@@ -89,35 +126,38 @@ PanelWindow {
 
             SystemTrayWidget {
                 popupOpen: bar.activePopup === "tray"
-                onOpenRequested: bar.activePopup = "tray"
-                onCloseRequested: {
-                    if (bar.activePopup === "tray") bar.activePopup = "";
-                }
+                onOpenRequested: bar.openPopup("tray")
+                onCloseRequested: bar.closePopup("tray")
             }
 
             BluetoothWidget {
                 popupOpen: bar.activePopup === "bluetooth"
                 onToggleRequested: bar.togglePopup("bluetooth")
+                onCloseRequested: bar.closePopup("bluetooth")
             }
 
             AudioWidget {
                 popupOpen: bar.activePopup === "audio"
                 onToggleRequested: bar.togglePopup("audio")
+                onCloseRequested: bar.closePopup("audio")
             }
 
             BatteryWidget {
                 popupOpen: bar.activePopup === "battery"
                 onToggleRequested: bar.togglePopup("battery")
+                onCloseRequested: bar.closePopup("battery")
             }
 
             NotificationWidget {
                 popupOpen: bar.activePopup === "notifications"
                 onToggleRequested: bar.togglePopup("notifications")
+                onCloseRequested: bar.closePopup("notifications")
             }
 
             AppearanceWidget {
                 popupOpen: bar.activePopup === "appearance"
                 onToggleRequested: bar.togglePopup("appearance")
+                onCloseRequested: bar.closePopup("appearance")
             }
         }
     }

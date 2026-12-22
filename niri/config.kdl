@@ -65,7 +65,7 @@ layout {
     }
     focus-ring {
         width 2
-        active-color "#D27E99"
+        active-color "#3584e4"
         inactive-color "#505050"
     }
 }
@@ -130,10 +130,9 @@ layer-rule {
 layer-rule {
     match namespace="^quickshell-wallpaper$"
     geometry-corner-radius 0
-    place-within-backdrop true
 }
 overview {
-    backdrop-color "#957FB8"
+   // backdrop-color "#957FB8"
 }
 binds {
     Mod+Shift+Slash {

@@ -11,6 +11,7 @@ Rectangle {
     property bool popupOpen: false
     property int activeTab: 0 // 0 = Output, 1 = Input, 2 = Apps
     signal toggleRequested()
+    signal closeRequested()
 
     readonly property PwNode sink: Pipewire.defaultAudioSink
     readonly property PwNode source: Pipewire.defaultAudioSource
@@ -90,9 +91,9 @@ Rectangle {
 
     visible: sink !== null || audioSinks.length > 0
     implicitHeight: Theme.pillHeight
-    implicitWidth: pillRow.implicitWidth + Theme.pillPaddingH
+    implicitWidth: pillRow.implicitWidth + Math.round(12 * Theme.uiScale)
     radius: Theme.pillRadius
-    color: (popupOpen || pillArea.containsMouse) ? Theme.bgSelected : Theme.bgSurface
+    color: (popupOpen || pillArea.containsMouse) ? Theme.bgSelected : "transparent"
     border.width: popupOpen ? 1 : 0
     border.color: Theme.blue
 
@@ -107,39 +108,23 @@ Rectangle {
     RowLayout {
         id: pillRow
         anchors.centerIn: parent
-        spacing: 6
+        spacing: 4
 
-        // Minimal 3-bar volume level indicator
-        Row {
-            spacing: 2
-            Layout.alignment: Qt.AlignVCenter
-
-            Repeater {
-                model: 3
-
-                delegate: Rectangle {
-                    required property int index
-                    readonly property bool active: !root.muted && root.volumePercent >= (index === 0 ? 1 : (index === 1 ? 35 : 70))
-
-                    width: Math.max(2, Math.round(3 * Theme.uiScale))
-                    height: Math.round((5 + index * 3) * Theme.uiScale)
-                    anchors.bottom: parent.bottom
-                    radius: 1
-                    color: active ? root.accentColor : (root.muted ? Qt.rgba(Theme.red.r, Theme.red.g, Theme.red.b, 0.35) : Theme.fgDim)
-
-                    Behavior on color {
-                        ColorAnimation { duration: 100 }
-                    }
-                }
-            }
-        }
-
+        // Nerd Font Material Design Volume glyphs
         Text {
-            text: root.muted ? "Mute" : `${root.volumePercent}%`
+            text: {
+                if (!root.hasAudio || root.muted || root.volumePercent === 0) return String.fromCodePoint(0xF0581); // nf-md-volume_off
+                if (root.volumePercent < 34) return String.fromCodePoint(0xF057F); // nf-md-volume_low
+                if (root.volumePercent < 67) return String.fromCodePoint(0xF0580); // nf-md-volume_medium
+                return String.fromCodePoint(0xF057E); // nf-md-volume_high
+            }
             font.family: Theme.monoFont
-            font.pointSize: Theme.fontSizeSmall
-            font.weight: Font.Medium
-            color: root.muted ? Theme.red : Theme.fg
+            font.pointSize: Theme.iconPointSize
+            color: root.muted ? Theme.red : (root.volumePercent > 100 ? Theme.orange : Theme.fg)
+
+            Behavior on color {
+                ColorAnimation { duration: 120 }
+            }
         }
     }
 
@@ -172,9 +157,18 @@ Rectangle {
     PopupWindow {
         id: popup
         visible: root.popupOpen
+        grabFocus: true
         color: "transparent"
         implicitWidth: Theme.popupWidth
         implicitHeight: Math.min(Math.round(460 * Theme.uiScale), popupBody.implicitHeight + 24)
+
+        onVisibleChanged: {
+            if (visible) {
+                popupFrame.forceActiveFocus();
+            } else if (root.popupOpen) {
+                root.closeRequested();
+            }
+        }
 
         anchor {
             item: root
@@ -184,11 +178,15 @@ Rectangle {
         }
 
         Rectangle {
+            id: popupFrame
             anchors.fill: parent
+            focus: true
             radius: Theme.radius
             color: Theme.bgDark
             border.width: 1
             border.color: Theme.border
+
+            Keys.onEscapePressed: root.closeRequested()
 
             ColumnLayout {
                 id: popupBody
