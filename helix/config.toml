@@ -1,4 +1,4 @@
-theme = "Ayu Mirage"
+theme = "ayu_mirage"
 
 [editor]
 bufferline = "always"

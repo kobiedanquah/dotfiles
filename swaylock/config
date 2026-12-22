@@ -1,0 +1,38 @@
+# Ayu Mirage swaylock configuration
+color=1a1f29
+font=Cascadia Mono
+font-size=16
+indicator-radius=90
+indicator-thickness=6
+ignore-empty-password
+show-failed-attempts
+
+# Idle ring
+ring-color=384155
+inside-color=1f2430
+line-color=00000000
+separator-color=00000000
+text-color=cccac2
+
+# Typing & backspace highlights
+key-hl-color=ffcc66
+bs-hl-color=f28779
+
+# Verifying
+ring-ver-color=73d0ff
+inside-ver-color=1f2430
+text-ver-color=73d0ff
+
+# Wrong password
+ring-wrong-color=f28779
+inside-wrong-color=1f2430
+text-wrong-color=f28779
+
+# Cleared
+ring-clear-color=ffd173
+inside-clear-color=1f2430
+text-clear-color=ffd173
+
+# Caps Lock
+caps-lock-key-hl-color=ffad66
+caps-lock-bs-hl-color=f28779

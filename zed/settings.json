@@ -27,7 +27,7 @@
     "custom": 1.4,
   },
   "agent_buffer_font_size": 16,
-  "theme": "One Dark",
+  "theme": "Ayu Mirage",
   "disable_ai": true,
   "autosave": {
     "after_delay": {
