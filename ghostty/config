@@ -11,7 +11,7 @@ gtk-titlebar-hide-when-maximized = true
 
 # Appearance
 theme = Ayu Mirage
-font-family = Cascadia Code
+font-family = Cascadia Mono
 font-size = 14
 font-feature = -dlig
 cursor-style = block

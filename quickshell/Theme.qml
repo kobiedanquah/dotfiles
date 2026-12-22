@@ -65,7 +65,6 @@ Singleton {
         id: defaultFontMetrics
     }
 
-    property string systemMonoFamily: "Adwaita Mono"
     property real systemMonoPointSize: defaultFontMetrics.font.pointSize > 0 ? defaultFontMetrics.font.pointSize : 11.0
     property real textScalingFactor: 1.0
 
@@ -89,9 +88,8 @@ Singleton {
         const val = line.slice(idx + 1).trim();
         if (key === "monospace-font-name") {
             const parsed = parsePangoFont(val);
-            if (parsed) {
-                if (parsed.family.length > 0) root.systemMonoFamily = parsed.family;
-                if (parsed.size > 0) root.systemMonoPointSize = parsed.size;
+            if (parsed && parsed.size > 0) {
+                root.systemMonoPointSize = parsed.size;
             }
         } else if (key === "text-scaling-factor") {
             const factor = parseFloat(val);
@@ -107,9 +105,9 @@ Singleton {
         font.pointSize: root.fontSize
     }
 
-    // --- Typography (monospace only, synced with system monospace-font-name + text-scaling-factor) ---
-    readonly property string fontFamily: systemMonoFamily
-    readonly property string monoFont: systemMonoFamily
+    // --- Typography (Cascadia Mono with system point size & text-scaling-factor) ---
+    readonly property string fontFamily: "Cascadia Mono"
+    readonly property string monoFont: "Cascadia Mono"
     readonly property real fontSize: Math.max(7.0, systemMonoPointSize * textScalingFactor)
     readonly property real fontSizeSmall: Math.max(6.5, fontSize * 0.92)
     readonly property real fontSizeCaption: Math.max(6.0, fontSize * 0.84)
