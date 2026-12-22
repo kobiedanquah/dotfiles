@@ -317,7 +317,7 @@ Rectangle {
         grabFocus: true
         color: "transparent"
         implicitWidth: Theme.popupWidth + 24
-        implicitHeight: popupBody.implicitHeight + 32 + 28
+        implicitHeight: popupBody.implicitHeight + 32 + Theme.popupTopOffset + 22
 
         onVisibleChanged: {
             if (visible) {
@@ -332,7 +332,6 @@ Rectangle {
             item: root
             edges: Edges.Bottom
             gravity: Edges.Bottom
-            margins.top: 8
         }
 
         RectangularShadow {
@@ -351,7 +350,7 @@ Rectangle {
             anchors.fill: parent
             anchors.leftMargin: 12
             anchors.rightMargin: 12
-            anchors.topMargin: 6
+            anchors.topMargin: Theme.popupTopOffset
             anchors.bottomMargin: 22
             focus: true
             radius: Theme.radius

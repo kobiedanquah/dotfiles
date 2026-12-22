@@ -15,7 +15,7 @@ PopupWindow {
     grabFocus: false
     color: "transparent"
     implicitWidth: pill.implicitWidth + 16
-    implicitHeight: pill.implicitHeight + 18
+    implicitHeight: pill.implicitHeight + Theme.popupTopOffset + 12
 
     onActiveChanged: {
         if (active) {
@@ -39,7 +39,6 @@ PopupWindow {
         item: tooltip.targetItem
         edges: Edges.Bottom
         gravity: Edges.Bottom
-        margins.top: 8
     }
 
     RectangularShadow {
@@ -57,7 +56,7 @@ PopupWindow {
         id: pill
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: 4
+        anchors.topMargin: Theme.popupTopOffset - 2
         implicitWidth: label.implicitWidth + 16
         implicitHeight: label.implicitHeight + 10
         radius: Theme.pillRadius

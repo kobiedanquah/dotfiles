@@ -128,6 +128,8 @@ Singleton {
     readonly property int popupWidthCompact: Math.round(256 * uiScale)
     readonly property int popupWidth: Math.round(316 * uiScale)
     readonly property int popupWidthWide: Math.round(340 * uiScale)
+    // Accounts for widget pill vertical inset inside the bar island + 10px clear visual gap
+    readonly property int popupTopOffset: Math.ceil((barHeight - pillHeight) / 2) + 10
 
     // --- Wallpaper actions ---
     function setWallpaper(path) {

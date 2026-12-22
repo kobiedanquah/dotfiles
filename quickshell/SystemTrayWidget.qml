@@ -143,7 +143,7 @@ Rectangle {
         grabFocus: true
         color: "transparent"
         implicitWidth: Theme.popupWidthCompact + 24
-        implicitHeight: Math.min(Math.round(420 * Theme.uiScale), menuBody.implicitHeight + 24) + 28
+        implicitHeight: Math.min(Math.round(420 * Theme.uiScale), menuBody.implicitHeight + 24) + Theme.popupTopOffset + 22
 
         onVisibleChanged: {
             if (visible) {
@@ -157,8 +157,6 @@ Rectangle {
             item: root.activeAnchorItem ?? root
             edges: Edges.Bottom | Edges.Right
             gravity: Edges.Bottom | Edges.Left
-            margins.top: 8
-            margins.right: -12
         }
 
         RectangularShadow {
@@ -177,7 +175,7 @@ Rectangle {
             anchors.fill: parent
             anchors.leftMargin: 12
             anchors.rightMargin: 12
-            anchors.topMargin: 6
+            anchors.topMargin: Theme.popupTopOffset
             anchors.bottomMargin: 22
             focus: true
             radius: Theme.radius
