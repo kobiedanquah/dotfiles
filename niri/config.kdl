@@ -65,8 +65,15 @@ layout {
     }
     focus-ring {
         width 2
-        active-color "#ffcc66"
+        active-gradient from="#ffcc66" to="#73d0ff" angle=45
         inactive-color "#384155"
+    }
+    shadow {
+        on
+        softness 24
+        spread 4
+        offset x=0 y=4
+        color "#00000066"
     }
 }
 hotkey-overlay {
@@ -126,10 +133,22 @@ layer-rule {
 layer-rule {
     match namespace="^launcher$"
     opacity 0.98
+    background-effect {
+        blur true
+    }
+}
+layer-rule {
+    match namespace="^quickshell-osd$"
+    background-effect {
+        blur true
+    }
 }
 layer-rule {
     match namespace="^quickshell-wallpaper$"
     geometry-corner-radius 0
+    background-effect {
+        blur false
+    }
 }
 overview {
     backdrop-color "#10141C"

@@ -40,7 +40,7 @@ Singleton {
     // --- Ayu Mirage palette ---
     readonly property color bg: "#1f2430"
     readonly property color bgDark: "#1a1f29"
-    readonly property color bgBar: Qt.rgba(31 / 255, 36 / 255, 48 / 255, 0.95)
+    readonly property color bgBar: Qt.rgba(31 / 255, 36 / 255, 48 / 255, 0.88)
     readonly property color bgSurface: "#272d3c"
     readonly property color bgSelected: "#323a4d"
     readonly property color bgFocus: "#2b364d"

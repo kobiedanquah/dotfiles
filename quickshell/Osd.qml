@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import Quickshell
+import Quickshell.Wayland
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 import QtQuick
@@ -8,6 +9,8 @@ import QtQuick.Layouts
 
 PanelWindow {
     id: osdWindow
+
+    WlrLayershell.namespace: "quickshell-osd"
 
     readonly property string screenName: screen ? screen.name : ""
     readonly property bool isTargetScreen: {
