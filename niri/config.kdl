@@ -1,6 +1,7 @@
 // spawn-at-startup "noctalia"
 spawn-at-startup "qs" "-n"
-spawn-at-startup "swaybg" "-i" "~/Pictures/wallhaven-zy5jyy_3840x2160.png" "-m" "fill"
+// Wallpaper is rendered by Quickshell (see quickshell/Wallpaper.qml)
+// spawn-at-startup "swaybg" "-i" "~/Pictures/wallhaven-zy5jyy_3840x2160.png" "-m" "fill"
 input {
     keyboard {
         xkb {
@@ -127,7 +128,7 @@ layer-rule {
     opacity 0.98
 }
 layer-rule {
-    match namespace="^wallpaper$"
+    match namespace="^quickshell-wallpaper$"
     geometry-corner-radius 0
 }
 overview {

@@ -187,6 +187,12 @@ PanelWindow {
                 onCloseRequested: bar.closePopup("notifications")
             }
 
+            AppearanceWidget {
+                popupOpen: bar.activePopup === "appearance"
+                onToggleRequested: bar.togglePopup("appearance")
+                onCloseRequested: bar.closePopup("appearance")
+            }
+
             ControlCenter {
                 popupOpen: bar.activePopup === "controlcenter"
                 onToggleRequested: bar.togglePopup("controlcenter")

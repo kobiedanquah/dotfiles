@@ -10,8 +10,31 @@ Singleton {
     signal shellPopupToggle(string name)
     signal shellPopupsClose()
 
+    // --- Persisted wallpaper state ---
+    property string wallpaperPath: defaultWallpaperPath
+    property var wallpaperList: []
+    property string wallpaperSourceDir: ""
+    property bool stateLoaded: false
+
+    readonly property string homeDir: String(Quickshell.env("HOME") || "")
+    readonly property string defaultWallpaperPath: homeDir + "/Pictures/wallhaven-zy5jyy_3840x2160.png"
+    readonly property string stateFilePath: Quickshell.statePath("appearance.json")
+    readonly property url wallpaperUrl: wallpaperPath.length > 0 ? ("file://" + encodeURI(wallpaperPath)) : ""
+
     function clamp(val, lo, hi) {
         return Math.max(lo, Math.min(hi, val));
+    }
+
+    function expandPath(rawPath) {
+        if (!rawPath) return "";
+        const trimmed = String(rawPath).trim();
+        if (trimmed.startsWith("~/")) {
+            return root.homeDir + trimmed.slice(1);
+        }
+        if (trimmed.startsWith("file://")) {
+            return decodeURI(trimmed.slice(7));
+        }
+        return trimmed;
     }
 
     // --- Ayu Mirage palette ---
@@ -108,6 +131,100 @@ Singleton {
     readonly property int popupWidth: Math.round(316 * uiScale)
     readonly property int popupWidthWide: Math.round(340 * uiScale)
 
+    // --- Wallpaper actions ---
+    function setWallpaper(path) {
+        const expanded = expandPath(path);
+        if (!expanded || expanded === root.wallpaperPath) return;
+        root.wallpaperPath = expanded;
+        if (root.wallpaperList.indexOf(expanded) === -1) {
+            root.wallpaperList = [expanded].concat(root.wallpaperList);
+        }
+        saveState();
+    }
+
+    function nextWallpaper() {
+        if (root.wallpaperList.length === 0) return;
+        const idx = root.wallpaperList.indexOf(root.wallpaperPath);
+        const nextIdx = (idx + 1) % root.wallpaperList.length;
+        setWallpaper(root.wallpaperList[nextIdx]);
+    }
+
+    function refreshWallpapers() {
+        if (wallpaperScanner.running) wallpaperScanner.running = false;
+        wallpaperScanner.running = true;
+    }
+
+    function saveState() {
+        if (!root.stateLoaded) return;
+        const payload = JSON.stringify({
+            wallpaperPath: root.wallpaperPath
+        }, null, 2) + "\n";
+
+        Quickshell.execDetached([
+            "sh", "-c",
+            "mkdir -p \"$(dirname \"$1\")\" && printf '%s' \"$2\" > \"$1\"",
+            "_", root.stateFilePath, payload
+        ]);
+    }
+
+    // --- State persistence loader ---
+    FileView {
+        id: stateFile
+        path: root.stateFilePath
+        preload: true
+        printErrors: false
+
+        onLoaded: {
+            try {
+                const parsed = JSON.parse(stateFile.text());
+                if (typeof parsed.wallpaperPath === "string" && parsed.wallpaperPath.length > 0) {
+                    root.wallpaperPath = root.expandPath(parsed.wallpaperPath);
+                }
+            } catch (err) {
+                console.warn("Wallpaper state parse error:", err);
+            }
+            root.stateLoaded = true;
+        }
+
+        onLoadFailed: {
+            root.stateLoaded = true;
+            root.saveState();
+        }
+    }
+
+    // --- Wallpaper folder scanner (~/Pictures/Wallpapers, fallback ~/Pictures) ---
+    Process {
+        id: wallpaperScanner
+        running: true
+        command: [
+            "sh", "-c",
+            "wdir=\"$HOME/Pictures/Wallpapers\"; pdir=\"$HOME/Pictures\"; " +
+            "scan() { find \"$1\" -maxdepth 1 -type f \\( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.bmp' -o -iname '*.avif' -o -iname '*.jxl' \\) 2>/dev/null | sort; }; " +
+            "if [ -d \"$wdir\" ]; then out=$(scan \"$wdir\"); if [ -n \"$out\" ]; then printf 'DIR:%s\\n%s\\n' \"$wdir\" \"$out\"; exit 0; fi; fi; " +
+            "if [ -d \"$pdir\" ]; then out=$(scan \"$pdir\"); printf 'DIR:%s\\n%s\\n' \"$pdir\" \"$out\"; fi"
+        ]
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const lines = text.split("\n").map(l => l.trim()).filter(l => l.length > 0);
+                let dir = "";
+                const files = [];
+                for (const line of lines) {
+                    if (line.startsWith("DIR:")) {
+                        dir = line.slice(4);
+                    } else {
+                        files.push(line);
+                    }
+                }
+                if (root.wallpaperPath.length > 0 && files.indexOf(root.wallpaperPath) === -1) {
+                    files.unshift(root.wallpaperPath);
+                }
+                root.wallpaperSourceDir = dir;
+                root.wallpaperList = files;
+            }
+        }
+    }
+
     // --- Live GNOME/GTK system font & text-scaling monitor ---
     Process {
         id: systemFontMonitor
@@ -121,6 +238,23 @@ Singleton {
 
         stdout: SplitParser {
             onRead: data => root.handleSystemFontLine(data)
+        }
+    }
+
+    // --- Wallpaper IPC controls: qs ipc call wallpaper <method> [args] ---
+    IpcHandler {
+        target: "wallpaper"
+
+        function set(path: string): void {
+            root.setWallpaper(path);
+        }
+
+        function next(): void {
+            root.nextWallpaper();
+        }
+
+        function refresh(): void {
+            root.refreshWallpapers();
         }
     }
 

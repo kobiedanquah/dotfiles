@@ -2,6 +2,7 @@ singleton Theme 1.0 Theme.qml
 singleton Niri 1.0 Niri.qml
 singleton Notifications 1.0 Notifications.qml
 singleton Brightness 1.0 Brightness.qml
+Wallpaper 1.0 Wallpaper.qml
 Bar 1.0 Bar.qml
 BarTooltip 1.0 BarTooltip.qml
 Osd 1.0 Osd.qml
@@ -13,6 +14,7 @@ SystemTrayWidget 1.0 SystemTrayWidget.qml
 NotificationWidget 1.0 NotificationWidget.qml
 NotificationCard 1.0 NotificationCard.qml
 NotificationToasts 1.0 NotificationToasts.qml
+AppearanceWidget 1.0 AppearanceWidget.qml
 ControlCenter 1.0 ControlCenter.qml
 WifiPanel 1.0 WifiPanel.qml
 BluetoothPanel 1.0 BluetoothPanel.qml
