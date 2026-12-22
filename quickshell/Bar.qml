@@ -167,7 +167,7 @@ PanelWindow {
             }
         }
 
-        // Right: System tray, Notifications, Wallpapers, and grouped Control Center
+        // Right: System tray, Notifications, and grouped Control Center
         RowLayout {
             id: rightSlot
             anchors.right: parent.right
@@ -185,12 +185,6 @@ PanelWindow {
                 popupOpen: bar.activePopup === "notifications"
                 onToggleRequested: bar.togglePopup("notifications")
                 onCloseRequested: bar.closePopup("notifications")
-            }
-
-            AppearanceWidget {
-                popupOpen: bar.activePopup === "appearance"
-                onToggleRequested: bar.togglePopup("appearance")
-                onCloseRequested: bar.closePopup("appearance")
             }
 
             ControlCenter {
