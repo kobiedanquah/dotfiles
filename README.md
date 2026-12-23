@@ -24,8 +24,8 @@ Personal Linux desktop and developer dotfiles built around **Niri** and a custom
 ## Prerequisites
 
 ### Desktop & Shell
-- [niri](https://github.com/YaLTeR/niri) — Wayland compositor
-- [Quickshell](https://quickshell.outfoxxed.me/) (with Qt 6 `QtQuick.Effects`) — bar, Control Center, OSD, notifications, and wallpaper
+- [niri](https://github.com/niri-wm/niri) — Wayland compositor
+- [Quickshell](https://quickshell.org/) (with Qt 6 `QtQuick.Effects`) — bar, Control Center, OSD, notifications, and wallpaper
 - [Fuzzel](https://codeberg.org/dnkl/fuzzel) — application launcher
 - [swaylock](https://github.com/swaywm/swaylock) — screen locker
 - [PipeWire](https://pipewire.org/) & [WirePlumber](https://pipewire.pages.freedesktop.org/wireplumber/) (`wpctl`) — audio routing and volume keys
