@@ -152,8 +152,8 @@ binds {
         show-hotkey-overlay
     }
     // Suggested binds for running programs: terminal, app launcher, screen locker.
-    Mod+Return hotkey-overlay-title="Open a Terminal: alacritty" {
-        spawn "alacritty"
+    Mod+Return hotkey-overlay-title="Open a Terminal: ghostty" {
+        spawn "ghostty"
     }
     Mod+E hotkey-overlay-title="Open a File Explorer: nautilus" {
         spawn "nautilus"

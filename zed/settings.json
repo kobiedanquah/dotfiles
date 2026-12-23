@@ -1,17 +1,16 @@
 {
   "outline_panel": {
-    "dock": "left",
+    "dock": "left"
   },
   "collaboration_panel": {
-    "dock": "left",
+    "dock": "left"
   },
   "git_panel": {
-    "dock": "left",
+    "dock": "left"
   },
   "project_panel": {
-    "dock": "left",
+    "dock": "left"
   },
-  "icon_theme": "Base Charmed Icons",
   "cli_default_open_behavior": "new_window",
   "helix_mode": true,
   "telemetry": {
@@ -19,29 +18,29 @@
     "metrics": false
   },
   "base_keymap": "JetBrains",
-  "ui_font_size": 17,
-  "ui_font_family": "Adwaita Sans",
+  "ui_font_size": 18,
+  "ui_font_family": "Google Sans",
   "buffer_font_size": 17.0,
   "buffer_font_family": "Cascadia Mono",
   "buffer_line_height": {
-    "custom": 1.4,
+    "custom": 1.4
   },
   "agent_buffer_font_size": 16,
   "theme": "Ayu Mirage",
   "disable_ai": true,
   "autosave": {
     "after_delay": {
-      "milliseconds": 1000,
-    },
+      "milliseconds": 3000
+    }
   },
   "tabs": {
-    "file_icons": true,
+    "file_icons": true
   },
   "preferred_line_length": 120,
   "soft_wrap": "bounded",
   "show_wrap_guides": false,
   "auto_update": false,
   "title_bar": {
-    "show_sign_in": false,
-  },
+    "show_sign_in": false
+  }
 }
